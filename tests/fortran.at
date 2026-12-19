@@ -108,15 +108,6 @@ if test "$ac_compiler_gnu" = yes; then
     AC_MSG_ERROR([AC_FC_OPEN_SPECIFIERS:readonly: g77 should produce result no])
   fi
 
-  # GNU Fortran has an OPEN RECL of 1.  AC_FC_RECL_UNIT has to run a
-  # program, so it cannot be checked when cross-compiling.
-  if test "$cross_compiling" != yes; then
-    AC_FC_RECL_UNIT
-    if test "$ac_cv_fc_recl_unit" -ne 1; then
-      AC_MSG_ERROR([GNU Fortran's RECL should be 1, not $ac_cv_fc_recl_unit])
-    fi
-  fi
-
   # GNU Fortran is known to support freeform.
   # This test should remain last, since it modifies FCFLAGS in a way which
   # could cause subsequent tests to fail to compile.
@@ -129,6 +120,19 @@ if test "$ac_compiler_gnu" = yes; then
 
 fi
 ]])
+
+
+# AC_FC_RECL_UNIT has to run a program, so it is not checked when
+# cross-compiling.
+AT_CHECK_MACRO([GNU Fortran RECL unit],
+[[AC_LANG(Fortran)
+AC_LANG_COMPILER
+AC_FC_RECL_UNIT
+# GNU Fortran has an OPEN RECL of 1.
+if test "$ac_compiler_gnu" = yes && test "$ac_cv_fc_recl_unit" -ne 1; then
+  AC_MSG_ERROR([GNU Fortran's RECL should be 1, not $ac_cv_fc_recl_unit])
+fi
+]], [], [], [no-cross])
 
 
 ## ------------------------- ##
