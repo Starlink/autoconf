@@ -8522,6 +8522,14 @@ function).
 The macro works for both intrinsic functions and intrinsic subroutines.
 @end defmac
 
+@defmac AC_FC_HAVE_PERCENTVAL
+@acindex AC_FC_HAVE_PERCENTVAL
+
+Test whether the Fortran compiler (@code{$FC}) has the @code{%VAL}
+extension.  If so, define the preprocessor variable
+@code{HAVE_PERCENTVAL} to be 1.
+@end defmac
+
 @defmac AC_FC_OPEN_SPECIFIERS (@var{specifier}@dots{})
 @acindex AC_FC_OPEN_SPECIFIERS
 
