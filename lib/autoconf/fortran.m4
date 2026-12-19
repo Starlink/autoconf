@@ -207,10 +207,28 @@ m4_define([AC_LANG_CALL(Fortran 77)],
 
 
 # AC_LANG_FUNC_LINK_TRY(Fortran 77)(FUNCTION)
-# -------------------------------------------
+# ----------------------------------------
+# Produce a source which links correctly iff the Fortran FUNCTION exists.
+# Note that the generic AC_LANG_FUNC_LINK_TRY macro is deemed severely
+# broken, and is deprecated.  The macro still currently exists, however,
+# and so if macros like AC_CHECK_FUNCS are to work with
+# AC_LANG(Fortran) (and friends), then these macros have to be
+# defined.
+#
+# FIXME: This is a severely broken implementation.
+# It does not distinguish between functions and subroutines, and it
+# ignores any arguments.  We don't attempt to cope with argument $1
+# being somethine weird -- either already declared as a Fortran keyword
+# or something needing quoting -- if the user wants to ask dumb
+# questions, they'll get dumb answers.
 m4_define([AC_LANG_FUNC_LINK_TRY(Fortran 77)],
-[AC_LANG_PROGRAM([],
-[      call $1])])
+[AC_LANG_SOURCE(
+[      Program Test
+      External $1
+      Call $1
+      End
+])])
+
 
 ## ------------------------ ##
 ## 1b. Language selection.  ##
