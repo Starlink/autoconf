@@ -8648,6 +8648,21 @@ The result of this test, or @samp{none} or @samp{unknown}, is cached in
 the @code{ac_cv_f77_cray_ptr} or @code{ac_cv_fc_cray_ptr} variable.
 @end defmac
 
+@defmac AC_FC_CHECK_INTRINSICS (@var{intrinsic-function}@dots{})
+@acindex AC_FC_CHECK_INTRINSICS
+
+Like @code{AC_CHECK_FUNCS}, but instead determine the intrinsics available
+to the Fortran compiler.  For each intrinsic in the
+(whitespace-separated and case-insensitive) argument list, define
+@code{HAVE_INTRINSIC_@var{intrinsic-function}} (uppercased) if it is
+available.  For example, @samp{AC_FC_CHECK_INTRINSICS(sin)} would define
+@code{HAVE_INTRINSIC_SIN} if the @code{sin} intrinsic function were
+available (there are probably rather few Fortrans which don't have this
+function).
+
+The macro works for both intrinsic functions and intrinsic subroutines.
+@end defmac
+
 
 @node Go Compiler
 @subsection Go Compiler Characteristics
