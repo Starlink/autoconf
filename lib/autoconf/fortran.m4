@@ -1394,7 +1394,7 @@ AC_LANG_POP([Fortran])dnl
 # We try to test the "more popular" flags first, by some prejudiced
 # notion of popularity.
 AC_DEFUN_ONCE([AC_FC_FREEFORM],
-[AC_LANG_PUSH([Fortran])dnl
+[AC_LANG_PUSH(Fortran)dnl
 AC_CACHE_CHECK([for Fortran flag needed to accept free-form source],
 	       [ac_cv_fc_freeform],
 [ac_cv_fc_freeform=unknown
@@ -1410,14 +1410,14 @@ dnl Use @&t@ below to ensure that editors don't turn 8+ spaces into tab.
        print *, 'Hello ', &
      @&t@     'world.'
        end]],
-		    [ac_cv_fc_freeform=$ac_flag; break])
+                    [ac_cv_fc_freeform=$ac_flag; break])
 done
 rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 FCFLAGS=$ac_fc_freeform_FCFLAGS_save
 ])
 if test "x$ac_cv_fc_freeform" = xunknown; then
   m4_default([$2],
-	     [AC_MSG_ERROR([Fortran does not accept free-form source], 77)])
+             [AC_MSG_ERROR([Fortran does not accept free-form source], 77)])
 else
   if test "x$ac_cv_fc_freeform" != xnone; then
     FCFLAGS="$FCFLAGS $ac_cv_fc_freeform"
@@ -1426,7 +1426,6 @@ else
 fi
 AC_LANG_POP([Fortran])dnl
 ])# AC_FC_FREEFORM
-
 
 # AC_FC_FIXEDFORM([ACTION-IF-SUCCESS], [ACTION-IF-FAILURE = FAILURE])
 # ------------------------------------------------------------------
@@ -1480,7 +1479,6 @@ else
 fi
 AC_LANG_POP([Fortran])dnl
 ])# AC_FC_FIXEDFORM
-
 
 # AC_FC_LINE_LENGTH([LENGTH], [ACTION-IF-SUCCESS],
 #		    [ACTION-IF-FAILURE = FAILURE])
@@ -1567,7 +1565,6 @@ else
 fi
 AC_LANG_POP([Fortran])dnl
 ])# AC_FC_LINE_LENGTH
-
 
 # AC_FC_CHECK_BOUNDS([ACTION-IF-SUCCESS], [ACTION-IF-FAILURE = FAILURE])
 # ----------------------------------------------------------------------
