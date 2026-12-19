@@ -8530,6 +8530,14 @@ extension.  If so, define the preprocessor variable
 @code{HAVE_PERCENTVAL} to be 1.
 @end defmac
 
+@defmac AC_FC_HAVE_PERCENTLOC
+@acindex AC_FC_HAVE_PERCENTLOC
+
+Test whether the Fortran compiler (@code{$FC}) has the @code{%LOC}
+extension.  If so, define the preprocessor variable
+@code{HAVE_PERCENTLOC} to be 1.
+@end defmac
+
 @defmac AC_FC_OPEN_SPECIFIERS (@var{specifier}@dots{})
 @acindex AC_FC_OPEN_SPECIFIERS
 
