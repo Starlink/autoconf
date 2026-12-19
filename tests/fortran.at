@@ -76,6 +76,12 @@ if test "$ac_cv_fc_has_WIBBLE__OOPS_" != no; then
 fi
 
 if test "$ac_compiler_gnu" = yes; then
+  # GNU Fortran has an OPEN RECL of 1.
+  AC_FC_RECL_UNIT
+  if test "$ac_cv_fc_recl_unit" -ne 1; then
+    AC_MSG_ERROR([GNU Fortran's RECL should be 1, not $ac_cv_fc_recl_unit])
+  fi
+
   # GNU Fortran is known to support freeform.
   # This test should remain last, since it modifies FCFLAGS in a way which
   # could cause subsequent tests to fail to compile.
