@@ -42,6 +42,7 @@ my @ac_exclude_list = (
   qr/^AC_(CACHE_CHECK|COMPUTE)_INT$/,
   qr/^AC_ARG_VAR$/,
   qr/^AC_REQUIRE_SHELL_FN$/,
+  qr/^AC_FC_CHECK_HEADERS$/,
 
   # Performed in the semantics tests.
   qr/^AC_CHECK_(
