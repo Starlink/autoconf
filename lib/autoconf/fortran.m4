@@ -2497,6 +2497,55 @@ AC_DEFUN([AC_FC_LITERAL_BACKSLASH],
     fi
 ])# AC_FC_LITERAL_BACKSLASH
 
+# AC_FC_MOD_PATH_FLAG
+# -------------------------
+# Check which flag is necessary to alter the compiler's search path
+# for module files.
+# This obviously requires that the compiler has some notion of
+# module files as separate from object files and some sensible
+# method of altering its search path. This will therefore not work
+# on early Cray F90 compilers, or on v5 (and 6?) of ifc.
+#
+# Nearly every compiler I have found uses -Ipath for this purpose;
+# Sun F95 v7.1 (at least), uses -Mpath
+#
+AC_DEFUN([AC_FC_CHECK_MOD_PATH_FLAG],[
+          AC_REQUIRE([AC_PROG_FC])
+          ac_cv_fc_mod_path_flag=no
+          AC_MSG_CHECKING([for flag to alter module search path])
+	  mkdir conftestdir
+          cd conftestdir
+          cat > conftest.$ac_ext << \_ACEOF
+      module conftest
+       implicit none
+       integer :: i
+      end module conftest
+_ACEOF
+          _AC_EVAL_STDERR($ac_compile)
+          cd ..
+          for i in -I -M; do
+            if test $ac_cv_fc_mod_path_flag == "no"; then
+               FCFLAGS_save=$FCFLAGS
+               FCFLAGS="$FCFLAGS ${i}conftestdir"
+               AC_COMPILE_IFELSE([
+      subroutine test
+       use conftest
+       implicit none
+       i = 0
+      end subroutine test
+],
+              [FC_MOD_FLAG=$i; ac_cv_fc_mod_path_flag=$i],
+              [:])
+            fi
+            FCFLAGS=$FCFLAGS_save
+          done
+          AC_MSG_RESULT([$ac_cv_fc_mod_path_flag])
+          rm -rf conftestdir
+          AS_IF([test $ac_cv_fc_mod_path_flag != "no"],
+                [$1],
+                [m4_default([$2],[AC_MSG_ERROR([Cannot find flag to alter module search path])])])
+])# AC_FC_MOD_PATH_FLAG
+
 
 # -------------------------------------- #
 # Feature tests for Preprocessed Fortran #
