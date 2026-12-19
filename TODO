@@ -14,7 +14,7 @@ and the like, don't have a consistent way to handle multi-line
 arguments.  Fix, test, and document.
 
 ** --target & AC_ARG_PROGRAM
-Shouldn't *any* `program' be installed as `$target_alias-program' even
+Shouldn't *any* 'program' be installed as '$target_alias-program' even
 if AC_ARG_PROGRAM is not called?  That would be much more predictable.
 Ian?
 
@@ -34,17 +34,9 @@ be performed in another file than confdefs.h, say confh.h, which is
 used for config.h generation, but not used in configure's own tests.
 
 ** AC_PROG_CC
-Currently it tries to put the C compiler in ANSI C mode by default.
-We should change this spec so that AC_PROG_CC tries to change the
-compiler to be the "nicest" mode, i.e. support for the latest standard
-features (currently ISO C99) plus support for all vendor extensions,
-even if they are slightly incompatible with C99.  The basic idea here
-is that AC_PROG_CC should disable pedanticisms and should enable
-extensions.
-
 Have a way to specify different default flags to try; see this thread
 for more information:
-<http://lists.gnu.org/archive/html/bug-autoconf/2008-08/msg00009.html>.
+<https://lists.gnu.org/archive/html/bug-autoconf/2008-08/msg00009.html>.
 
 
 * Later
@@ -90,6 +82,13 @@ Harlan:
 
 ** Languages
 Integrate other Fortrans etc.
+
+** Picky compilers, e.g., gcc -Werror
+Many Autoconf-generated tests do the wrong thing if someone configures
+with CC='gcc -Werror' or with similar options.  It would be nice if
+these tests worked better with picky compilers.  This will require
+significant reworking in some cases, e.g., AC_CHECK_FUNCS will need
+to know the headers declaring the functions.
 
 ** AC_CHECK_FUNCS and AC_TRY_LINK_FUNC
 I have still not understood what's the difference  between the two
@@ -143,7 +142,9 @@ We also need to check the srcext which are supported by the compiler.
 In fact, this macro is also probably the right place to check for
 objext and exeext.
 
-** AC_PROG_CC_STDC
+** AC_PROG_CC
+How should the desired ISO version be specified?  AC_PROG_CC_C89
+do not play well with each other, or with AC_PROG_CC.
 Should be: AC_PROG_CC_ISO?  Or even more specific for the ISO version?
 Should include more tests (e.g., AC_C_CONST etc.)?  See Peter for very
 useful comments on the technology.  Should we make this a new
@@ -160,8 +161,8 @@ autoupdate do its job on old configure.ac.
 * Even later
 
 ** Pentateuch
-Heck, there is nothing after `Deuteronomy'!  We're stuck, but we
-_must_ update the `history' section.  Can't go to `New testament', we
+Heck, there is nothing after 'Deuteronomy'!  We're stuck, but we
+_must_ update the 'history' section.  Can't go to 'New testament', we
 might hurt feelings?  In addition, it means that the Messiah has come,
 which might be slightly presumptuous :).  Still, someone fluent in
 English should write it.
@@ -175,15 +176,15 @@ Hi Robert,
 
 > The documentation says that AC_PATH_XTRA
 >	... adds the C compiler flags that X needs to output variable
->	`X_CFLAGS', and the X linker flags to `X_LIBS'.  If X is not
->	available, adds `-DX_DISPLAY_MISSING' to `X_CFLAGS'.
+>	'X_CFLAGS', and the X linker flags to 'X_LIBS'.  If X is not
+>	available, adds '-DX_DISPLAY_MISSING' to 'X_CFLAGS'.
 
 > It doesn't seem to add -DX_DISPLAY_MISSING to X_CFLAGS.  X_DISPLAY_MISSING
 > ends up defined in config.h, instead.
 
-That's only because you're no doubt using AC_CONFIG_HEADER(..) to send
+That's only because you're no doubt using AC_CONFIG_HEADERS([..]) to send
 your defines to a config.h-style file.  If you were to not use
-AC_CONFIG_HEADER and X was not available, then you would see
+AC_CONFIG_HEADERS and X was not available, then you would see
 -DX_DISPLAY_MISSING being added to @DEFS@ as your output files were being
 generated.
 
@@ -191,16 +192,14 @@ But you are right--the documentation is not clear about this.  I'll change
 it.
 
 > In fact it looks to me as if right now, X_CFLAGS is used only for
-> specifying directories where X include files are stored, via the `-I' option.
+> specifying directories where X include files are stored, via the '-I' option.
 > Maybe it should really be called X_CPPFLAGS?
 
 Well, perhaps.  If you feel strongly about this, feel free to submit a
-change-request.  There is a hyperlink to the bug tracking database from
-http://sourceware.cygnus.com/autoconf/.  With the way it reads in the
-manual right now, it's designed to allow the user to set additional flags
-in the environment prior to running configure--and these don't need to be
-limited to just -I flags.  Nevertheless, I can see a few clean ways to
-improve this.
+change-request.  With the way it reads in the manual right now, it's
+designed to allow the user to set additional flags in the environment
+prior to running configure--and these don't need to be limited to just
+-I flags.  Nevertheless, I can see a few clean ways to improve this.
 
 ** AC_SYS_INTERPRETER
 Defines $interpval.  This is not a standard name.  Do we want to keep
@@ -224,7 +223,7 @@ the doc easier to update when people add/change macros.  The name
 The error messages for indir and dumpdef are uselessly different.  Fix
 this for translators.
 
-** Tracing `builtin'
+** Tracing 'builtin'
 F**k!  --trace FOO does not catch indir([FOO], $@)!
 Fixed in M4 1.6, but we can't rely on it yet.
 
@@ -235,7 +234,7 @@ reassigning the iterator, allowing a break-like functionality (or even
 infloops).  Does this need a new (but maybe slower) macro?  Should we
 also provide something like m4_while([TEST], [EXPR])?  Maybe an
 m4_break() that works inside a looping construct?
-http://lists.gnu.org/archive/html/autoconf-patches/2008-08/msg00121.html
+https://lists.gnu.org/archive/html/autoconf-patches/2008-08/msg00121.html
 
 * Autoconf 3
 
@@ -288,7 +287,7 @@ should generate all the templates.
 ** Specializing loops.
 For instance, make AC_CHECK_FUNC[S] automatically use any particular
 macros for the listed functions.
-This requires to obsolete the feature `break' in ACTION-IF, since all
+This requires to obsolete the feature 'break' in ACTION-IF, since all
 the loops are to be handled by m4, not sh.
 
 ** Faces of a test
@@ -297,7 +296,7 @@ configure snippet (AC_foo), a config.h snippet (AH_foo), a system.h
 snippet (AS_foo), documentation (AD_foo) and, why not, the some C code
 for instance to replace a function.
 
-The motivation for the `faces' is to encapsulate.  It is abnormal that
+The motivation for the 'faces' is to encapsulate.  It is abnormal that
 once one has a configure macro, then she has to read somewhere to find
 the piece of system.h to use etc.  The macros should come in a
 self-contained way, or, said it another way, PnP.
@@ -442,7 +441,7 @@ fi
 From: nennker@cs.tu-berlin.DE (Axel Nennker)
 
 (also look in the autoconf mailing list archives for the proposed
-CHECK_TARGET_TOOL macro from Natanael Nerode, a gcc configury guru).
+CHECK_TARGET_TOOL macro from Nathanael Nerode, a gcc configury guru).
 
 ------------------------------------------------------------------------------
 
@@ -454,7 +453,7 @@ It also occurs with a bunch more libposix4 functions that most people
 probably aren't worried about yet, e.g. shm_open.
 
 All these functions fail with errno set to ENOSYS (89)
-``Operation not applicable''.
+"Operation not applicable".
 
 Perhaps Autoconf should have a specific macro for fnmatch, another for
 glob+globfree, another for regcomp+regexec+regerror+regfree, and
@@ -592,8 +591,8 @@ with autoconf scripts.
 
 ------------------------------------------------------------------------------
 
-Copyright (C) 1994-1996, 1999-2002, 2007-2012 Free Software Foundation,
-Inc.
+Copyright (C) 1994-1996, 1999-2002, 2007-2017, 2020-2026 Free Software
+Foundation, Inc.
 
 Copying and distribution of this file, with or without modification,
 are permitted in any medium without royalty provided the copyright

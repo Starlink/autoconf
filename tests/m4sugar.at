@@ -2,7 +2,8 @@
 
 AT_BANNER([M4sugar.])
 
-# Copyright (C) 2000-2002, 2005-2012 Free Software Foundation, Inc.
+# Copyright (C) 2000-2002, 2005-2017, 2020-2026 Free Software
+# Foundation, Inc.
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +16,11 @@ AT_BANNER([M4sugar.])
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-# AT_CHECK_M4SUGAR_TEXT(CODE, STDOUT, STDERR)
-# -------------------------------------------
+# AT_CHECK_M4SUGAR_TEXT(CODE, STDOUT, STDERR, FLAGS)
+# --------------------------------------------------
 # Check that m4sugar CODE expands to STDOUT and emits STDERR.
 m4_define([AT_CHECK_M4SUGAR_TEXT],
 [
@@ -30,7 +31,7 @@ m4_divert_push([])[]dnl
 m4_divert_pop([])
 ]])
 
-AT_CHECK_M4SUGAR([-o-],, [$2], [$3])
+AT_CHECK_M4SUGAR([$4 -o-],, [$2], [$3])
 ])# AT_CHECK_M4SUGAR_TEXT
 
 
@@ -195,7 +196,7 @@ m4_dumpdef([good], [oops])
 ]])
 
 AT_CHECK_M4SUGAR([-o-], 1, [], [stderr])
-AT_CHECK([grep '^good:	\[[yep\]]$' stderr], [0], [ignore])
+AT_CHECK([grep '^good:	\[[yep]]$' stderr], [0], [ignore])
 AT_CHECK([grep 'm4@&t@_dumpdef: undefined.*oops' stderr], [0], [ignore])
 
 # Check that pushdef stacks can be dumped.
@@ -243,6 +244,7 @@ AT_CLEANUP
 ## --------- ##
 
 AT_SETUP([m4@&t@_warn])
+AT_KEYWORDS([m4@&t@_warn])
 
 AT_DATA_M4SUGAR([script.4s],
 [[m4_init
@@ -258,6 +260,7 @@ m4_warn([syntax], [syntax])dnl
 
 AT_CHECK_M4SUGAR([-o-], 0, [],
 [script.4s:4: warning: prefer named diversions
+script.4s:5: warning: obsolete
 script.4s:7: warning: syntax
 script.4s:9: warning: syntax
 ])
@@ -295,6 +298,68 @@ script.4s:8: the top level
 
 AT_CLEANUP
 
+## ----------------------------------------------- ##
+## Bad m4_warn categories (Autoconf bug #110872).  ##
+## ----------------------------------------------- ##
+
+AT_SETUP([m4@&t@_warn (bad categories)])
+AT_KEYWORDS([m4@&t@_warn])
+
+AT_DATA_M4SUGAR([script.4s],
+[[m4_init
+m4_warn([],            [empty category])dnl
+m4_warn([bogus],       [invalid category])dnl
+m4_warn([!"\	%^&*], [line noise category])dnl " unconfuse editor
+m4_warn([all],         ['all' used as a category])dnl
+m4_warn([none],        ['none' used as a category])dnl
+m4_warn([no-syntax],   ['no-syntax' used as a category])dnl
+m4_warn([no-bogus],    ['no-bogus' used as a category])dnl
+m4_warn([error],       [oddly enough, this works])dnl
+]])
+
+AT_CHECK_M4SUGAR([-o- -Wnone], 1, [],
+[script.4s:3: error: unknown diagnostic category "bogus"
+script.4s:4: error: unknown diagnostic category "!\"\\\x09%^&*"
+script.4s:6: error: -W accepts "none", but it is not a diagnostic category
+script.4s:7: error: -W accepts "no-syntax", but it is not a diagnostic category
+script.4s:8: error: unknown diagnostic category "no-bogus"
+script.4s:9: error: oddly enough, this works
+])
+
+AT_CHECK_M4SUGAR([-o- -Wnone,obsolete], 1, [],
+[script.4s:2: warning: use of "" as a diagnostic category is obsolete
+script.4s:2: (see automake --help for a list of valid categories)
+script.4s:3: error: unknown diagnostic category "bogus"
+script.4s:4: error: unknown diagnostic category "!\"\\\x09%^&*"
+script.4s:5: warning: use of "all" as a diagnostic category is obsolete
+script.4s:5: (see automake --help for a list of valid categories)
+script.4s:6: error: -W accepts "none", but it is not a diagnostic category
+script.4s:7: error: -W accepts "no-syntax", but it is not a diagnostic category
+script.4s:8: error: unknown diagnostic category "no-bogus"
+script.4s:9: error: oddly enough, this works
+])
+
+AT_CHECK_M4SUGAR([-o- -Wnone,obsolete,syntax], 1, [],
+[script.4s:2: warning: use of "" as a diagnostic category is obsolete
+script.4s:2: (see automake --help for a list of valid categories)
+script.4s:2: warning: empty category
+script.4s:3: error: unknown diagnostic category "bogus"
+script.4s:3: warning: invalid category
+script.4s:4: error: unknown diagnostic category "!\"\\\x09%^&*"
+script.4s:4: warning: line noise category
+script.4s:5: warning: use of "all" as a diagnostic category is obsolete
+script.4s:5: (see automake --help for a list of valid categories)
+script.4s:5: warning: 'all' used as a category
+script.4s:6: error: -W accepts "none", but it is not a diagnostic category
+script.4s:6: warning: 'none' used as a category
+script.4s:7: error: -W accepts "no-syntax", but it is not a diagnostic category
+script.4s:7: warning: 'no-syntax' used as a category
+script.4s:8: error: unknown diagnostic category "no-bogus"
+script.4s:8: warning: 'no-bogus' used as a category
+script.4s:9: error: oddly enough, this works
+])
+
+AT_CLEANUP
 
 ## ----------------- ##
 ## m4_divert_stack.  ##
@@ -353,7 +418,7 @@ AT_DATA_M4SUGAR([script.4s],
 AT_CHECK_M4SUGAR([-o-], [1], [],
 [[script.4s:1: error: too many m4@&t@_divert_pop
 script.4s:1: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_DATA_M4SUGAR([script.4s],
@@ -366,7 +431,7 @@ AT_CHECK_M4SUGAR([-o-], [1], [],
 script.4s:2: m4@&t@_divert_push: 1
 script.4s:1: m4@&t@_divert: KILL
 script.4s:3: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_DATA_M4SUGAR([script.4s],
@@ -379,7 +444,7 @@ AT_CHECK_M4SUGAR([-o-], [1], [],
 script.4s:3: m4@&t@_divert_push: 2
 script.4s:2: m4@&t@_divert: KILL
 script.4s:2: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_CLEANUP
@@ -424,8 +489,59 @@ m4_require([foo])
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:2: error: m4@&t@_require(foo): cannot be used outside of an m4_defun'd macro
 script.4s:2: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
+AT_CLEANUP
+
+
+## ----------------------------- ##
+## m4_require: warning message.  ##
+## ----------------------------- ##
+
+AT_SETUP([m4@&t@_require: warning message])
+AT_KEYWORDS([m4@&t@_require m4@&t@_require_silent_probe])
+
+# Mirror the job of aclocal on a typical scenario: the user invokes a
+# single macro that comes from one included file, which in turn requires
+# another macro from a second file.  When using the incomplete set of
+# files, we want a warning, unless we are merely learning which additional
+# macros are needed in order to regenerate the list of files to include.
+AT_DATA_M4SUGAR([script.4s],
+[[m4_init
+m4_include([script1.4s])
+foo
+]])
+
+AT_DATA_M4SUGAR([script1.4s],
+[[m4_defun([foo], [m4_require([bar])])
+]])
+
+AT_DATA_M4SUGAR([script2.4s],
+[[m4_defun([bar], [BAR])
+]])
+
+AT_CHECK_M4SUGAR([], [0], [],
+[[script.4s:3: warning: bar is m4@&t@_require'd but not m4@&t@_defun'd
+script1.4s:1: foo is expanded from...
+script.4s:3: the top level
+]])
+
+# Inline expansion of AT_CHECK_M4SUGAR, mirroring how aclocal will
+# inject a definition of our witness macro for a silent run.
+echo 'm4@&t@_define([m4@&t@_require_silent_probe])' |
+  AT_CHECK_AUTOM4TE([--language=m4sugar - script.4s -o script],
+[0], [], [])
+
+# Now that we have recomputed the set of include files, things should work.
+AT_DATA_M4SUGAR([script.4s],
+[[m4_init
+m4_include([script1.4s])
+m4_include([script2.4s])
+foo
+]])
+
+AT_CHECK_M4SUGAR([], [0], [], [])
+
 AT_CLEANUP
 
 
@@ -454,7 +570,7 @@ script.4s:3: bar is expanded from...
 script.4s:1: foo is expanded from...
 script.4s:5: baz is expanded from...
 script.4s:9: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 AT_CLEANUP
 
@@ -617,8 +733,8 @@ a
 c
 post
 ]],
-[[script.4s:15: warning: m4@&t@_require: `a' was expanded before it was required
-script.4s:15: http://www.gnu.org/software/autoconf/manual/autoconf.html#Expanded-Before-Required
+[[script.4s:15: warning: m4@&t@_require: 'a' was expanded before it was required
+script.4s:15: https://www.gnu.org/software/autoconf/manual/autoconf.html#Expanded-Before-Required
 script.4s:5: b is expanded from...
 script.4s:6: c is expanded from...
 script.4s:14: outer is expanded from...
@@ -871,7 +987,7 @@ m4_argn([0], [a], [b], [c])
 AT_CHECK_M4SUGAR([-o-], [1], [],
 [[script.4s:2: error: assert failed: 0 < 0
 script.4s:2: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_CLEANUP
@@ -1029,7 +1145,7 @@ str
 ]])
 
 AT_CHECK_M4SUGAR([-o-], 0, [[a a b
-]], [[script.4s:3: warning: m4@&t@_append_uniq: `a b' contains ` '
+]], [[script.4s:3: warning: m4@&t@_append_uniq: 'a b' contains ' '
 ]])
 
 AT_CLEANUP
@@ -1044,43 +1160,78 @@ AT_SETUP([m4@&t@_join])
 AT_KEYWORDS([m4@&t@_joinall])
 
 AT_CHECK_M4SUGAR_TEXT(
-[[m4_define([active], [ACTIVE])
+[[m4_define([active], [ACTIVE])dnl
 m4_join
 m4_join([|])
+m4_join([|], [one])
+m4_join([|], [one], [two])
+m4_join([|], [one], [], [two])
+m4_join([], [one], [two])
+m4_join([], [one], [], [two])
 m4_join([, ], [one], [two])
 m4_dquote(m4_join([, ], [one], [two]))
 m4_join([|], [active], [active])
+m4_join([|], [active], [], [active])
+m4_join([ active ], [one], , [two])
 m4_join([|], ,,,[one])
 m4_join([|], [one],,,)
 m4_join([], ,,,[two])
 m4_join([], [two],,,)
-m4_join([ active ], [one], , [two])
-m4_join([], [one], [two])
-m4_joinall([-], [one], [], [two])
-m4_joinall([-], [], [], [three], [], [])
-m4_joinall([], [one], [], [two])
+m4_join([|], [], [], [three], [], [])
+----
 m4_joinall
 m4_joinall([-])
 m4_joinall([-], [one])
+m4_joinall([-], [one], [two])
+m4_joinall([-], [one], [], [two])
+m4_joinall([], [one], [two])
+m4_joinall([], [one], [], [two])
+m4_joinall([, ], [one], [two])
+m4_dquote(m4_joinall([, ], [one], [two]))
+m4_joinall([-], [active], [active])
+m4_joinall([-], [active], [], [active])
+m4_joinall([ active ], [one], , [two])
+m4_joinall([-], ,,,[one])
+m4_joinall([-], [one],,,)
+m4_joinall([], ,,,[two])
+m4_joinall([], [two],,,)
+m4_joinall([-], [], [], [three], [], [])
 ]],
 [[
 
-
+one
+one|two
+one|two
+onetwo
+onetwo
 one, two
 [one, two]
 active|active
-one
-one
-two
-two
+active|active
 one active two
-onetwo
-one--two
---three--
-onetwo
+one
+one
+two
+two
+three
+----
 
 
 one
+one-two
+one--two
+onetwo
+onetwo
+one, two
+[one, two]
+active-active
+active--active
+one active  active two
+---one
+one---
+two
+two
+--three--
 ]])
 
 AT_CLEANUP
@@ -1104,7 +1255,7 @@ esac
 case b in
   *[)] echo active, ;;
 esac])
-dnl unbalanced underquoted `)', but we manage anyway (gasp!)
+dnl unbalanced underquoted ')', but we manage anyway (gasp!)
 m4_expand([case c in #(
   *) echo active, ;;
 esac
@@ -1292,10 +1443,10 @@ AT_CLEANUP
 
 AT_SETUP([Standard regular expressions])
 
-# AT_CHECK_M4RE(RE-NAME, TEXT, INTENT = `ok' | `')
+# AT_CHECK_M4RE(RE-NAME, TEXT, INTENT = 'ok' | '')
 # ------------------------------------------------
 # Check whether RE-NAME (a macro whose definition is a regular expression)
-# matches TEXT.  INTENT = `ok' if the match should succeed or else empty.
+# matches TEXT.  INTENT = 'ok' if the match should succeed or else empty.
 m4_define([AT_CHECK_M4RE],
 [AT_CHECK_M4SUGAR_TEXT(
 [[m4_bregexp([$2], ^m4_defn([$1])$, [ok])
@@ -1553,7 +1704,7 @@ m4_for([myvar], 1, 3,-1, [ myvar])
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:3: error: assert failed: -1 > 0
 script.4s:3: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_DATA_M4SUGAR([script.4s],
@@ -1564,7 +1715,7 @@ m4_for([myvar], 1, 2, 0, [ myvar])
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:3: error: assert failed: 0 > 0
 script.4s:3: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_DATA_M4SUGAR([script.4s],
@@ -1575,7 +1726,7 @@ m4_for([myvar], 2, 1, 0, [ myvar])
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:3: error: assert failed: 0 < 0
 script.4s:3: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 dnl m4_shiftn also does bounds checking
@@ -1587,7 +1738,7 @@ m4_shiftn(3,1,2)
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:3: error: assert failed: 0 < 3 && 3 < 3
 script.4s:3: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_CLEANUP
@@ -1780,7 +1931,7 @@ AT_DATA_M4SUGAR([script.4s],
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:1: error: too few arguments to m4@&t@_max
 script.4s:1: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_DATA_M4SUGAR([script.4s],
@@ -1790,7 +1941,7 @@ AT_DATA_M4SUGAR([script.4s],
 AT_CHECK_M4SUGAR([], 1, [],
 [[script.4s:1: error: too few arguments to m4@&t@_min
 script.4s:1: the top level
-autom4te: m4 failed with exit status: 1
+autom4te: error: m4 failed with exit status: 1
 ]])
 
 AT_CHECK_M4SUGAR_TEXT([[dnl
@@ -2108,6 +2259,59 @@ m4_count(m4_shift(m4_set_intersection([a], [b])))
 5000
 3333
 3334
+]])
+
+# Implementation corner cases.
+
+# m4_set_add_all dispatches to one of two different helper macros
+# depending on whether the set has any tombstones; verify their
+# effects are equivalent.  N.B. m4_set_dump, m4_set_list, etc. produce
+# elements in an arbitrary order, so this test is more brittle than
+# I'd like.
+AT_CHECK_M4SUGAR_TEXT([[dnl
+m4_define([echo_if_member], [m4_set_contains([$1], [$2], [$2])])dnl
+m4_set_add_all([a], [1])dnl
+m4_set_add_all([a], [2], [3])dnl
+m4_set_add_all([a], [4], [5], [6])dnl
+m4_set_size([a])
+m4_map_args_sep([echo_if_member([a],], [)], [,],
+                [1], [2], [3], [4], [5], [6], [x], [y])
+m4_set_dump([a], [,])
+
+m4_set_add([b], [x])dnl
+m4_set_add([b], [y])dnl
+m4_set_remove([b], [x])dnl
+m4_set_add_all([b], [1])dnl
+m4_set_add_all([b], [2], [3])dnl
+m4_set_add_all([b], [4], [5], [6])dnl
+m4_set_remove([b], [y])dnl
+m4_set_size([b])
+m4_map_args_sep([echo_if_member([b],], [)], [,],
+                [1], [2], [3], [4], [5], [6], [x], [y])
+m4_set_dump([b], [,])
+
+m4_set_add([c], [x])dnl
+m4_set_add([c], [y])dnl
+m4_set_remove([c], [y])dnl
+m4_set_add_all([c], [1])dnl
+m4_set_add_all([c], [2], [3])dnl
+m4_set_add_all([c], [4], [5], [6])dnl
+m4_set_remove([c], [x])dnl
+m4_set_size([c])
+m4_map_args_sep([echo_if_member([c],], [)], [,],
+                [1], [2], [3], [4], [5], [6], [x], [y])
+m4_set_dump([c], [,])
+]], [[6
+1,2,3,4,5,6,,
+6,5,4,3,2,1
+
+6
+1,2,3,4,5,6,,
+6,5,4,3,2,1
+
+6
+1,2,3,4,5,6,,
+6,5,4,3,2,1
 ]])
 
 AT_CLEANUP

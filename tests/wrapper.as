@@ -1,8 +1,8 @@
 AS_INIT[]dnl                                            -*- shell-script -*-
-# wrapper.as -- running `@wrap_program@' as if it were installed.
+# wrapper.as -- running '@wrap_program@' as if it were installed.
 # @configure_input@
-# Copyright (C) 2003-2004, 2007, 2009-2012 Free Software Foundation,
-# Inc.
+# Copyright (C) 2003-2004, 2007, 2009-2017, 2020-2026 Free Software
+# Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,7 +15,7 @@ AS_INIT[]dnl                                            -*- shell-script -*-
 # GNU General Public License for more details.
 
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 testdir='@abs_top_builddir@/tests'
 PATH=$testdir$PATH_SEPARATOR$PATH
@@ -23,19 +23,21 @@ AUTOCONF=autoconf
 AUTOHEADER=autoheader
 AUTOM4TE=autom4te
 AUTOM4TE_CFG='@abs_top_builddir@/lib/autom4te.cfg'
+autom4te_buildauxdir='@abs_top_srcdir@/build-aux'
 autom4te_perllibdir='@abs_top_srcdir@/lib'
-export AUTOCONF AUTOHEADER AUTOM4TE AUTOM4TE_CFG autom4te_perllibdir
+trailer_m4='@abs_top_srcdir@/lib/autoconf/trailer.m4'
+export AUTOCONF AUTOHEADER AUTOM4TE AUTOM4TE_CFG
+export autom4te_buildauxdir autom4te_perllibdir trailer_m4
 
-case '@wrap_program@' in
-  ifnames)
-     # Does not have lib files.
-     exec '@abs_top_builddir@/bin/@wrap_program@' ${1+"$@"}
-     ;;
-  *)
-     # We might need files from the build tree (frozen files), in
-     # addition of src files.
-     exec '@abs_top_builddir@/bin/@wrap_program@' \
-	  -B '@abs_top_builddir@'/lib \
-	  -B '@abs_top_srcdir@'/lib ${1+"$@"}
+# Programs other than ifnames might need files from the build tree
+# (frozen files), in addition to src files.
+prog='@abs_top_builddir@/bin/@wrap_program@'
+buildlib='@abs_top_builddir@/lib'
+srclib='@abs_top_srcdir@/lib'
+case $#,'@wrap_program@' in
+  0,ifnames) exec "$prog" ;;
+  *,ifnames) exec "$prog" "$@" ;;
+  0,*)       exec "$prog" -B "$buildlib" -B "$srclib" ;;
+  *)         exec "$prog" -B "$buildlib" -B "$srclib" "$@" ;;
 esac
 exit 1

@@ -1,6 +1,6 @@
 #							-*- Autotest -*-
 
-# Copyright (C) 2000-2012 Free Software Foundation, Inc.
+# Copyright (C) 2000-2017, 2020-2026 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,7 +13,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
 AT_BANNER([[Testing config.status.]])
@@ -107,9 +107,9 @@ AT_CHECK_CONFIGURE([--config-cache -q])
 AT_CHECK([cat file], [], [`$1'
 ])
 
-# Testing --recheck: 1. have the environment `forget' about PRECIOUS.
+# Testing --recheck: 1. have the environment 'forget' about PRECIOUS.
 unset precious
-# 2. Rerun config.status to recreate `file'.
+# 2. Rerun config.status to recreate 'file'.
 AT_CHECK([./config.status --recheck], [], [ignore])
 AT_CHECK([./config.status], [], [ignore])
 # 3. Check that file contains the old value of PRECIOUS.
@@ -129,7 +129,7 @@ AT_CHECK_CONFIGURE([--config-cache], [m4_default([$3], [1])], [stdout], [stderr]
 AT_SETUP([AC_ARG_VAR])
 
 # We don't want to run this test if this shell doesn't support
-# `unset'.
+# 'unset'.
 AT_CHECK([
 if (FOO=FOO; unset FOO) >/dev/null 2>&1; then
   exit 0
@@ -149,7 +149,10 @@ AT_DATA([file.in],
 [[`@precious@'
 ]])
 
-AT_CHECK_AUTOCONF
+AT_CHECK_AUTOCONF([], 0, [],
+[[configure.ac:4: warning: AC_OUTPUT should be used without arguments.
+configure.ac:4: You should run autoupdate.
+]])
 
 # Set a precious variable
 AT_CHECK_AC_ARG_VAR([], [apple of my eye])
@@ -225,7 +228,7 @@ AT_CHECK_AUTOCONF
 # ------------------------------------------------------------------
 # Check that THING and var-THING (which uses variables in AC_CONFIG_THING)
 # are properly created, with the right content.
-# Use `grep OK' instead of a simple `cat' to avoid banners such as in
+# Use 'grep OK' instead of a simple 'cat' to avoid banners such as in
 # AC_CONFIG_HEADERS.
 m4_define([AT_CHECK_CONFIG_CREATION],
 [AT_CHECK_CONFIGURE([what_to_test=$1])
@@ -251,7 +254,7 @@ AT_CHECK([grep OK var-$1], [], [OK
 # --------------------------------------------------------------------------
 # Check that THING and var-THING (which uses variables in AC_CONFIG_THING)
 # are properly created, with the right content.
-# Use `grep OK' instead of a simple `cat' to avoid banners such as in
+# Use 'grep OK' instead of a simple 'cat' to avoid banners such as in
 # AC_CONFIG_HEADERS.
 m4_define([AT_CHECK_CONFIG_CREATION_NOWRITE],
 [AT_CHECK_CONFIGURE([what_to_test=$1])
@@ -288,7 +291,21 @@ AT_CHECK_CONFIG_CREATION(command)
 # Create a link
 AT_CHECK_CONFIG_CREATION(link)
 
-# Now check for write errors
+# Now check for write errors.
+# Depending on the shell, 'printf' might or might not report write
+# errors on stdout.  Check /bin/sh regardless of $SHELL, because
+# config.status always uses /bin/sh.
+# Note: another way to force a write error is with ulimit -f, but
+# depending on the OS it might not be possible to set that limit
+# lower than one disk block, so we'd have to make the tests below
+# produce much more output.
+test_write_errors=false
+if test -w /dev/full && test -c /dev/full; then
+  if /bin/sh -c 'printf "write errors detected?\\n"' > /dev/full 2> /dev/null
+  then :
+  else test_write_errors=:
+  fi
+fi
 
 # Create a file
 AT_CHECK_CONFIG_CREATION_NOWRITE(file)
@@ -298,7 +315,7 @@ AT_CHECK([echo from-stdin | ./config.status --file=file:-],
 AT_CHECK([grep from-stdin file], [], [from-stdin
 ])
 # Force write error creating a file on stdout
-if test -w /dev/full && test -c /dev/full; then
+if $test_write_errors; then
   AT_CHECK([./config.status --file=-:input </dev/null >/dev/full || exit 1],
 	   [1], [ignore], [ignore])
 fi
@@ -317,7 +334,7 @@ AT_CHECK([./config.status --header=-:input </dev/null],
 AT_CHECK([grep OK stdout], [], [OK
 ])
 # Force write error creating a header on stdout
-if test -w /dev/full && test -c /dev/full; then
+if $test_write_errors; then
   AT_CHECK([./config.status --header=-:input </dev/null >/dev/full || exit 1],
 	   [1], [ignore], [ignore])
 fi
@@ -328,7 +345,7 @@ AT_CHECK_CONFIG_CREATION_NOWRITE(command)
 # Create a link
 AT_CHECK_CONFIG_CREATION_NOWRITE(link)
 
-# Check that no use of `ac_write_fail' escaped into config.status
+# Check that no use of 'ac_write_fail' escaped into config.status
 AT_CHECK([grep ac_write_fail config.status], [1])
 
 # Check that --file and --header accept funny file names
@@ -387,6 +404,110 @@ AT_CHECK_CONFIGURE
 
 AT_CLEANUP
 
+## ----------------------------- ##
+## AC_OUTPUT with one argument.  ##
+## ----------------------------- ##
+
+AT_SETUP([AC_OUTPUT with one argument])
+
+AT_DATA([Makefile.in],
+[[VARIABLE = @VARIABLE@
+]])
+
+AT_DATA_AUTOCONF([configure.ac],
+[[AC_INIT
+AC_SUBST([VARIABLE], [value])
+AC_OUTPUT([Makefile])
+]])
+
+AT_CHECK_AUTOCONF([], [0], [],
+[configure.ac:3: warning: AC_OUTPUT should be used without arguments.
+configure.ac:3: You should run autoupdate.
+])
+
+AT_CHECK_CONFIGURE
+
+AT_CHECK([test x"`cat Makefile || echo Makefile not found`" \
+    = x"VARIABLE = value"])
+
+AT_CHECK_AUTOUPDATE
+
+AT_CHECK([[$EGREP '^AC_OUTPUT$' configure.ac]],
+         [0], [ignore])
+AT_CHECK([[$EGREP '^AC_CONFIG_FILES\(\[Makefile\]\)$' configure.ac]],
+         [0], [ignore])
+
+AT_CLEANUP
+
+
+## -------------------------------- ##
+## AC_OUTPUT with three arguments.  ##
+## -------------------------------- ##
+
+AT_SETUP([AC_OUTPUT with three arguments])
+
+AT_DATA([Makefile.in],
+[[VARIABLE = @VARIABLE@
+]])
+
+AT_DATA([strange.in],
+[[VARIABLE = %VARIABLE%
+]])
+
+AT_DATA_AUTOCONF([configure.ac],
+[[AC_INIT
+AC_SUBST([VARIABLE], [value])
+AC_OUTPUT([Makefile],
+  [sed -e "s/%VARIABLE%/${VARIABLE}/g" < strange.in > strange],
+  [VARIABLE=$VARIABLE])
+]])
+
+AT_CHECK_AUTOCONF([], [0], [],
+[configure.ac:3: warning: AC_OUTPUT should be used without arguments.
+configure.ac:3: You should run autoupdate.
+])
+
+AT_CHECK_CONFIGURE
+
+AT_CHECK([test x"`cat Makefile || echo Makefile not found`" \
+    = x"VARIABLE = value"])
+AT_CHECK([test x"`cat strange || echo strange not found`" \
+    = x"VARIABLE = value"])
+
+AT_CHECK_AUTOUPDATE
+
+AT_CHECK([[$EGREP '^AC_''OUTPUT$' configure.ac]],
+         [0], [ignore])
+AT_CHECK([[$EGREP '^AC_''CONFIG_FILES\(\[Makefile\]\)$' configure.ac]],
+         [0], [ignore])
+AT_CHECK([[$EGREP '^AC_''CONFIG_COMMANDS\(\[default\]' configure.ac]],
+         [0], [ignore])
+
+AT_CLEANUP
+
+## ----------------------------------- ##
+## AC_OUTPUT with too many arguments.  ##
+## ----------------------------------- ##
+
+AT_SETUP([AC_OUTPUT with too many arguments])
+
+AT_DATA_AUTOCONF([configure.ac],
+[[AC_INIT
+AC_SUBST([VARIABLE], [value])
+AC_OUTPUT([Makefile],
+  [sed -e "s/%VARIABLE%/${VARIABLE}/g" < strange.in > strange],
+  [VARIABLE=$VARIABLE],
+  [needs-something-extra])
+]])
+
+AT_CHECK_AUTOCONF([], [1], [],
+[configure.ac:3: error: AC_OUTPUT takes at most three arguments.
+This configure script cannot be compiled by this version of Autoconf.
+configure.ac:3: the top level
+autom4te: error: m4 failed with exit status: 1
+])
+
+AT_CLEANUP
 
 
 ## ------------------- ##
@@ -407,13 +528,13 @@ mkdir build
 AT_CAPTURE_FILE([build/config.log])[]dnl
 cd build
 AT_CHECK([../configure], [1], [ignore],
-[[config.status: error: cannot find input file: `nonexistent.in'
+[[config.status: error: cannot find input file: 'nonexistent.in'
 ]])
 # Make sure that the output file doesn't exist
 AT_CHECK([test -f nonexistent], 1)
 cd ..
 AT_CHECK_CONFIGURE([], [1], [],
-[[config.status: error: cannot find input file: `nonexistent.in'
+[[config.status: error: cannot find input file: 'nonexistent.in'
 ]])
 # Make sure that the output file doesn't exist
 AT_CHECK([test -f nonexistent], 1)
@@ -427,14 +548,14 @@ AT_CLEANUP
 ## configure invocation.  ##
 ## ---------------------- ##
 
-# Check that `configure' and `config.status' honor their interface.
+# Check that 'configure' and 'config.status' honor their interface.
 #
-# We run `./configure one=val1 --enable-two=val2 --with-three=val3'
-# and verify that (i) `configure' correctly receives the arguments,
-# (ii) correctly passes them to `config.status', which we check by
-# running `config.status --recheck', (iii) correctly passes them
+# We run './configure one=val1 --enable-two=val2 --with-three=val3'
+# and verify that (i) 'configure' correctly receives the arguments,
+# (ii) correctly passes them to 'config.status', which we check by
+# running 'config.status --recheck', (iii) correctly passes them
 # to sub-configure scripts, and (iv) correctly reproduces them with
-# `config.status --config'.
+# 'config.status --config'.
 
 AT_SETUP([configure invocation])
 
@@ -493,11 +614,38 @@ AT_CLEANUP
 
 
 
+## ---------------------- ##
+## --help and --version.  ##
+## ---------------------- ##
+
+AT_SETUP([--help and --version in unwritable directory])
+
+AS_MKDIR_P([inner])
+AT_DATA([inner/configure.ac],
+[[AC_INIT
+AC_OUTPUT
+]])
+
+AT_CHECK_M4([(cd inner && autoconf --force)])
+AT_CHECK([test -s inner/configure])
+if test "$SHELL_N" != none; then
+  AT_CHECK_SHELL_SYNTAX([inner/configure])
+fi
+
+chmod a-w inner
+AT_CHECK([(cd inner && ./configure --help)], 0, [ignore], [ignore])
+AT_CHECK([(cd inner && ./configure --version)], 0, [ignore], [ignore])
+chmod u+w inner
+
+AT_CLEANUP
+
+
+
 ## -------------------------------------------- ##
-## Check that `#define' templates are honored.  ##
+## Check that '#define' templates are honored.  ##
 ## -------------------------------------------- ##
 
-# Use various forms of `#define' templates, and make sure there are no
+# Use various forms of '#define' templates, and make sure there are no
 # problems when a symbol is prefix of another.
 
 AT_SETUP([@%:@define header templates])
@@ -614,7 +762,7 @@ AT_DATA([expout],
 [[-DPACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -Dfoo=toto -Dbar=tata -Dbaz=titi -Dfubar=tutu -Da=A -Daaa=AAA -Daa=AA -Dmultiline=line1line2line3\ line4 -Dmultiline_args\(ARG1,\ ARG2\)=ARG2\ ARG1 -Dpaste\(a,b\)=a\#\#b
 ]])
 
-# Because we strip trailing spaces in `testsuite' we can't leave one in
+# Because we strip trailing spaces in 'testsuite' we can't leave one in
 # expout, hence nuke the one left by AC_OUTPUT_MAKE_DEFS.
 AT_CHECK([sed -e 's/ $//' defs], 0, expout)
 
@@ -629,7 +777,7 @@ AT_CLEANUP
 ## Require 100 AC_DEFINE and AC_SUBST and AC_SUBST_FILE with a significantly
 ## big value.  This is mostly to check that Autoconf produces portable sed
 ## scripts in config.status.  sed is used to skip the first two lines
-## `Generated by ...'.
+## 'Generated by ...'.
 
 # We use m4_for many times.
 m4_pattern_allow([^m4_for$])
@@ -643,7 +791,7 @@ m4_define([AT_BIG_VALUE],
 [This value should be long enough to torture the various limits of sed and other tools used by Autoconf.])
 
 m4_define([AT_DESCRIPTION],
-[Define to a long string if your `Autoconf' works properly.])
+[Define to a long string if your 'Autoconf' works properly.])
 
 
 # AT_DUMMY_VAR(NUMBER)
@@ -716,7 +864,9 @@ AC_OUTPUT
 ]])# configure.ac
 
 AT_CHECK_AUTOCONF
-AT_CHECK_AUTOHEADER
+AT_CHECK_AUTOHEADER([],
+  m4_for(AT_Count, 1, 100, 1, [ AT_DUMMY_VAR(AT_Count)]))
+
 # Check both awk and the result of AC_PROG_AWK.
 # Quote the first word in the for list for Solaris sh.
 for awk_arg in "FOO=" AWK=awk; do
@@ -766,7 +916,7 @@ AT_CLEANUP
 ## Substitute a 2000-byte string.  ##
 ## ------------------------------- ##
 
-# Solaris 9 /usr/ucb/sed that rejects commands longer than 4000 bytes.  HP/UX
+# Solaris 9 /usr/ucb/sed that rejects commands longer than 4000 bytes.  HP-UX
 # sed dumps core around 8 KiB.  However, POSIX says that sed need not
 # handle lines longer than 2048 bytes (including the trailing newline).
 # So we'll just test a 2000-byte value, and for awk, we test a line with
@@ -864,7 +1014,7 @@ AC_DEFINE([fooq], ]m4_for([n], 1, 100,, ....................)[, [desc])
 ]])
 
 AT_CHECK_AUTOCONF
-AT_CHECK_AUTOHEADER
+AT_CHECK_AUTOHEADER([], [foo fooq])
 AT_CHECK_CONFIGURE
 AT_CHECK_DEFINES([@%:@define foo m4_for([n], 1, 100,, ....................)
 @%:@define fooq m4_for([n], 1, 100,, ....................)
@@ -942,11 +1092,13 @@ AC_DEFINE_UNQUOTED([unq4], [${baz+set}], [unquoted, test 4])
 AC_DEFINE_UNQUOTED([unq5], ["${baz+`echo "a "' b'`}"], [unquoted, test 5])
 AC_DEFINE_UNQUOTED([unq6], [`echo hi`], [unquoted, test 6])
 AC_DEFINE_UNQUOTED([unq7], ['\\"'], [unquoted, test 7])
+AC_DEFINE_UNQUOTED([unq8], ["${baz+$(echo "a "' b')}"], [unquoted, test 8])
 AC_PROG_AWK
 AC_CONFIG_FILES([Foo Zardoz])]])
 
 AT_CHECK_AUTOCONF
-AT_CHECK_AUTOHEADER
+AT_CHECK_AUTOHEADER([],
+   [foo fooq bar barq unq1 unq2 unq2 unq3 unq4 unq5 unq6 unq7 unq8])
 # Check both awk and the result of AC_PROG_AWK
 # Quote the first word in the for list for Solaris sh.
 for awk_arg in "FOO=" AWK=awk; do
@@ -976,10 +1128,56 @@ X@file@
 #define unq5 "a  b"
 #define unq6 hi
 #define unq7 '\"'
+#define unq8 "a  b"
 ]])
 done
 AT_CLEANUP
 
+## ---------------------------------------------- ##
+## No trailing white space in macro definitions.  ##
+## ---------------------------------------------- ##
+AT_SETUP([No trailing white space in macro definitions])
+AT_KEYWORDS([AC@&t@_DEFINE AC@&t@_DEFINE_UNQUOTED])
+
+AT_DATA([config.hin], [
+#undef EMPTY
+#undef SPACE
+#undef TAB
+#undef LEADING_SPACES
+#undef LEADING_TABS
+])
+
+AT_DATA([configure.ac],
+[[AC_INIT
+AC_CONFIG_HEADERS([config.h:config.hin])
+empty=
+space=' '
+tab='	'
+leading_spaces='  a'
+leading_tabs='		a'
+AC_DEFINE_UNQUOTED([EMPTY], [$empty], [empty])
+AC_DEFINE_UNQUOTED([SPACE], [$space], [space])
+AC_DEFINE_UNQUOTED([TAB], [$tab], [tab])
+AC_DEFINE_UNQUOTED([LEADING_SPACES], [$leading_spaces], [leading spaces])
+AC_DEFINE_UNQUOTED([LEADING_TABS], [$leading_tabs], [leading tabs])
+AC_OUTPUT
+]])
+
+AT_CHECK_AUTOCONF
+AT_CHECK_CONFIGURE
+
+AT_DATA([expout],
+[[/* config.h.  Generated from config.hin by configure.  */
+
+#define EMPTY
+#define SPACE
+#define TAB
+#define LEADING_SPACES a
+#define LEADING_TABS a
+]])
+AT_CHECK([cat config.h], 0, expout)
+
+AT_CLEANUP
 
 ## ---------------------- ##
 ## Substitute a newline.  ##
@@ -1034,32 +1232,26 @@ two], [This spans two lines.])
 AT_CHECK_AUTOCONF([], [], [], [stderr])
 dnl Older versions of m4 report error at line 5 (end of macro);
 dnl newer versions report it at line 4 (start of macro).
-AT_CHECK([[sed 's/^configure.ac:[45]: //' stderr]], [],
-[[warning: AC_DEFINE: `one
+AT_CHECK([[sed '/trailer\.m4:/d; s/^configure\.ac:[45]: //' stderr]], [],
+[[warning: AC_DEFINE: 'one
 two' is not a valid preprocessor define value
 ]])
-AT_CHECK_AUTOHEADER([], [], [], [stderr])
-AT_CHECK([[sed 's/^configure.ac:[45]: //' stderr]], [],
-[[warning: AC_DEFINE: `one
-two' is not a valid preprocessor define value
-]])
+AT_CHECK_AUTOHEADER([], [foo])
 AT_CHECK_CONFIGURE
 AT_CHECK_DEFINES([[#define foo one
 ]])
+
+rm -rf autom4te.cache
 
 AT_CONFIGURE_AC([[AC_DEFINE_UNQUOTED([foo], [one
 two], [This spans two lines.])
 ]])
 AT_CHECK_AUTOCONF([], [], [], [stderr])
-AT_CHECK([[sed 's/^configure.ac:[45]: //' stderr]], [],
-[[warning: AC_DEFINE_UNQUOTED: `one
+AT_CHECK([[sed '/trailer.m4:/d; s/^configure\.ac:[45]: //' stderr]], [],
+[[warning: AC_DEFINE_UNQUOTED: 'one
 two' is not a valid preprocessor define value
 ]])
-AT_CHECK_AUTOHEADER([], [], [], [stderr])
-AT_CHECK([[sed 's/^configure.ac:[45]: //' stderr]], [],
-[[warning: AC_DEFINE_UNQUOTED: `one
-two' is not a valid preprocessor define value
-]])
+AT_CHECK_AUTOHEADER([], [foo])
 AT_CHECK_CONFIGURE
 AT_CHECK_DEFINES([[#define foo one
 ]])
@@ -1121,7 +1313,7 @@ d@&t@nl The following line silences the warnings, if uncommented:
 d@&t@nl AC_DEFUN([AC_DATAROOTDIR_CHECKED])
 
 # This substitution is wrong and bogus!  Don't use it in your own code!
-# Read `info Autoconf "Defining Directories"'!
+# Read 'info Autoconf "Defining Directories"'!
 AC_SUBST([mydatadir], [${datadir}/my])
 
 AC_CONFIG_FILES([Foo Bar])
@@ -1133,7 +1325,7 @@ cp "$abs_top_srcdir/build-aux/install-sh" .
 AT_CHECK_AUTOCONF
 AT_CHECK_CONFIGURE([], [], [],
   [config.status: WARNING:  'Foo.in' seems to ignore the --datarootdir setting
-config.status: WARNING: Bar contains a reference to the variable `datarootdir'
+config.status: WARNING: Bar contains a reference to the variable 'datarootdir'
 which seems to be undefined.  Please make sure it is defined
 ])
 AT_CHECK([grep datarootdir Foo], 1, [])
@@ -1243,14 +1435,12 @@ all: f f1 f2
 
 AT_CHECK_AUTOCONF
 
-: "${MAKE=make}"
-
 # In place.
 AT_CHECK([./configure $configure_options], [], [ignore])
 # Treat BSD make separately, afterwards, for maximal coverage.
 dirs='at paren brace'
 for dir in $dirs; do
-  AT_CHECK([cd $dir && $MAKE], [], [ignore], [ignore])
+  AT_CHECK_MAKE([], [$dir])
 done
 
 rm -f config.status
@@ -1259,20 +1449,21 @@ mkdir build absbuild
 # Relative name.
 AT_CHECK([cd build && ../configure $configure_options], [], [ignore])
 for dir in $dirs; do
-  AT_CHECK([cd build/$dir && $MAKE], [], [ignore], [ignore])
+  AT_CHECK_MAKE([], [build/$dir])
 done
 
 # Absolute name.
 at_here=`pwd`
 AT_CHECK([cd absbuild && "$at_here/configure" $configure_options], [], [ignore])
 for dir in $dirs; do
-  AT_CHECK([cd absbuild/$dir && $MAKE], [], [ignore], [ignore])
+  AT_CHECK_MAKE([], [absbuild/$dir])
 done
 
 # These will not pass with BSD make.
-AT_CHECK([cd space && { $MAKE || exit 77; }], [], [ignore], [ignore])
-AT_CHECK([cd build/space && $MAKE], [], [ignore], [ignore])
-AT_CHECK([cd absbuild/space && $MAKE], [], [ignore], [ignore])
+AT_CHECK_MAKE([|| exit 77], [space])
+AT_CHECK_MAKE([], [build/space])
+AT_CHECK_MAKE([], [absbuild/space])
+
 
 AT_CLEANUP
 
@@ -1287,10 +1478,11 @@ AT_DATA([configure.ac],
 [[AC_INIT
 kill -2 $$
 exit 77
+AC_OUTPUT
 ]])
 
 AT_CHECK_AUTOCONF
-AT_CHECK_CONFIGURE([], 1, ignore, ignore)
+AT_CHECK_CONFIGURE([], [1], [ignore], [ignore])
 
 AT_CLEANUP
 
@@ -1429,25 +1621,12 @@ AT_BANNER([autoreconf.])
 AT_SETUP([Configuring subdirectories])
 AT_KEYWORDS(autoreconf)
 
-# We use aclocal (via autoreconf).
-AT_CHECK([aclocal --version || exit 77], [], [stdout], [ignore])
-AT_CHECK([[grep '[1-9]\.[0-9]' stdout || exit 77]], [], [ignore])
+AT_REQUIRE_ACLOCAL
 
-# It should understand configure.ac.
-AT_CHECK([[grep '[^0-9]1\.[01234][^0-9]' stdout && exit 77]], [1], [ignore])
-
-# Set CONFIG_SITE to a nonexistent file, so that there are
-# no worries about nonstandard values for 'prefix'.
-CONFIG_SITE=no-such-file
-export CONFIG_SITE
-
-# The contents of `inner/', and `inner/innermost/'.
+# The contents of 'inner/', and 'inner/innermost/'.
 AS_MKDIR_P([inner/innermost])
 
-# We have to use configure.in, not configure.ac, if we still want to
-# be compatible with Automake 1.4: aclocal (run by autoreconf) would
-# die because it can't find configure.in.
-AT_DATA([inner/configure.in],
+AT_DATA([inner/configure.ac],
 [[AC_INIT(GNU Inner, 1.0)
 AC_CONFIG_SRCDIR([innermost/config.in])
 AC_ARG_VAR([INNER], [an inner variable])
@@ -1466,11 +1645,11 @@ top_srcdir=@top_srcdir@
 prefix=@prefix@
 ])
 
-# The contents of `.'
+# The contents of '.'
 AT_DATA([install-sh], [])
 
 # nonexistent is allowed not to exist.
-AT_DATA([configure.in],
+AT_DATA([configure.ac],
 [[AC_INIT(GNU Outer, 1.0)
 AC_ARG_VAR([OUTER], [an outer variable])
 if false; then
@@ -1480,9 +1659,7 @@ AC_CONFIG_SUBDIRS([inner])
 AC_OUTPUT
 ]])
 
-# If there are improperly quoted AC_DEFUN installed in share/aclocal,
-# they trigger warnings from aclocal 1.8, so ignore stderr.
-AT_CHECK([autoreconf], [], [], [ignore])
+AT_CHECK([autoreconf])
 AT_CHECK([test -f inner/configure])
 
 # Running the outer configure recursively should provide the innermost
@@ -1544,12 +1721,12 @@ AT_CHECK([cd builddir && ../configure $configure_options --config-cache],
 AT_CHECK([grep 'loading .*\.\./config.cache' stdout], [], [ignore])
 
 # Make sure we can run autoreconf on a subdirectory
-rm -f configure configure.in
+rm -f configure configure.ac
 AT_CHECK([autoreconf inner], [], [], [ignore])
 
 # Make sure we can pass a configure.ac name
-AT_CHECK([cd inner && autoreconf configure.in], [], [], [ignore])
-AT_CHECK([autoreconf inner/configure.in], [], [], [ignore])
+AT_CHECK([cd inner && autoreconf configure.ac], [], [], [ignore])
+AT_CHECK([autoreconf inner/configure.ac], [], [], [ignore])
 
 AT_CLEANUP
 
@@ -1562,12 +1739,11 @@ AT_CLEANUP
 AT_SETUP([Deep Package])
 AT_KEYWORDS(autoreconf)
 
-# We use aclocal (via autoreconf).
-AT_CHECK([aclocal --version || exit 77], [], [ignore], [ignore])
+AT_REQUIRE_ACLOCAL
 
-# The contents of `.'
+# The contents of '.'
 AT_DATA([install-sh], [])
-AT_DATA([configure.in],
+AT_DATA([configure.ac],
 [[AC_INIT(GNU Outer, 1.0)
 AC_ARG_VAR([OUTER], [an outer variable])
 AC_CONFIG_SUBDIRS([
@@ -1577,18 +1753,18 @@ AC_CONFIG_SUBDIRS([
 AC_OUTPUT
 ]])
 
-# The contents of `inner/', and `inner/innermost/'.
+# The contents of 'inner/', and 'inner/innermost/'.
 AS_MKDIR_P([inner/innermost])
 AS_MKDIR_P([inner2])
 
-AT_DATA([inner/configure.in],
+AT_DATA([inner/configure.ac],
 [[AC_INIT(GNU Inner, 1.0)
 AC_ARG_VAR([INNER], [an inner variable])
 AC_CONFIG_SUBDIRS(innermost)
 AC_OUTPUT
 ]])
 
-AT_DATA([inner/innermost/configure.in],
+AT_DATA([inner/innermost/configure.ac],
 [[AC_INIT(GNU Innermost, 1.0)
 AC_ARG_VAR([INNERMOST], [an innermost variable])
 AC_CONFIG_HEADERS(config.h:config.hin)
@@ -1599,15 +1775,13 @@ fi
 AC_OUTPUT
 ]])
 
-AT_DATA([inner2/configure.in],
+AT_DATA([inner2/configure.ac],
 [[AC_INIT(GNU Inner 2, 1.0)
 AC_ARG_VAR([INNER2], [an inner2 variable])
 AC_OUTPUT
 ]])
 
-AT_CHECK([autoreconf -Wall -v], [0], [ignore], [stderr])
-# We should not warn about nonliteral argument to AC_CONFIG_SUBDIRS here.
-AT_CHECK([grep 'AC_CONFIG_SUBDIRS:.*literals' stderr], [1])
+AT_CHECK([autoreconf -Wall], [0], [ignore])
 AT_CHECK([test -f inner/configure])
 AT_CHECK([test -f inner/innermost/configure])
 AT_CHECK([test -f inner/innermost/config.hin])
@@ -1699,10 +1873,10 @@ AT_SETUP([Non-Autoconf AC_CONFIG_SUBDIRS])
 AT_KEYWORDS([autoreconf])
 
 # We use aclocal (via autoreconf).
-AT_CHECK([aclocal --version || exit 77], [], [ignore], [ignore])
+AT_REQUIRE_ACLOCAL
 
 AT_DATA([install-sh], [])
-AT_DATA([configure.in],
+AT_DATA([configure.ac],
 [[AC_INIT(GNU Outer, 1.0)
 AC_CONFIG_SUBDIRS([inner])
 AC_OUTPUT
@@ -1720,11 +1894,12 @@ exit 0
 ]])
 chmod +x inner/configure
 
-AT_CHECK([autoreconf -Wall -v], 0, [ignore], [ignore])
+AT_CHECK([autoreconf -Wall], 0, [ignore])
 
 # Running the outer configure recursively should provide the innermost
 # help strings.
-AT_CHECK([./configure $configure_options --help=recursive | grep "folks"], 0, [ignore])
+AT_CHECK([./configure $configure_options --help=recursive | grep "folks"],
+         [0], [ignore])
 
 # Running the outer configure should trigger the inner.
 AT_CHECK([./configure $configure_options], 0, [ignore])
@@ -1741,7 +1916,7 @@ AT_SETUP([Non-literal AC_CONFIG_SUBDIRS])
 AT_KEYWORDS([autoreconf])
 
 AT_DATA([install-sh], [])
-AT_DATA([configure.in],
+AT_DATA([configure.ac],
 [[AC_INIT(GNU Outer, 1.0)
 
 my_subdirs=
@@ -1753,11 +1928,7 @@ AC_CONFIG_SUBDIRS([$my_subdirs])
 AC_OUTPUT
 ]])
 
-# Hand-written aclocal.m4, so we don't invoke `aclocal -Werror' which
-# could barf over warnings in third-party macro files, or fail over
-# warnings with older aclocal which didn't yet understand -W*.
-AT_DATA([aclocal.m4])
-
+AT_SUPPRESS_ACLOCAL
 AS_MKDIR_P([foo])
 
 AT_DATA([foo/configure],
@@ -1783,6 +1954,29 @@ AT_CHECK([test -f foo/innerfile])
 
 AT_CLEANUP
 
+## ------------------------- ##
+## Empty AC_CONFIG_SUBDIRS.  ##
+## ------------------------- ##
+
+AT_SETUP([Empty AC_CONFIG_SUBDIRS])
+AT_KEYWORDS([autoreconf])
+
+AT_DATA([install-sh], [])
+AT_DATA([configure.ac],
+[[AC_INIT(GNU Outer, 1.0)
+
+AC_CONFIG_SUBDIRS()
+AC_OUTPUT
+]])
+
+AT_SUPPRESS_ACLOCAL
+# autoreconf should have no complaints, and the generated configure
+# script should run fine with or without --no-recursion.
+AT_CHECK([autoreconf -Werror], [0], [ignore])
+AT_CHECK_CONFIGURE()
+AT_CHECK_CONFIGURE([--no-recursion])
+
+AT_CLEANUP
 
 ## ----------------- ##
 ## Empty directory.  ##
@@ -1791,17 +1985,20 @@ AT_CLEANUP
 AT_SETUP([Empty directory])
 AT_KEYWORDS([autoreconf])
 
-# We use aclocal (via autoreconf).
-AT_CHECK([aclocal --version || exit 77], [], [ignore], [ignore])
+# Prevent autoreconf from running aclocal, which might not be available.
+dnl We can't use AT_SUPPRESS_ACLOCAL here because it creates an aclocal.m4.
+ACLOCAL=true
 
 # The test group directory is not necessarily _empty_, but it does not contain
-# files meaningful to `autoreconf'.
+# files meaningful to 'autoreconf'.
+
+AT_STATE_SAVE_DIR([before])
 
 AT_CHECK([autoreconf -Wall -v], 1, [ignore], [ignore])
 
+AT_CHECK_ENV
+
 AT_CLEANUP
-
-
 
 ## ------------------------------ ##
 ## Unusual Automake input files.  ##
@@ -1812,11 +2009,10 @@ AT_CLEANUP
 AT_SETUP([Unusual Automake input files])
 AT_KEYWORDS([autoreconf])
 
-# We use aclocal and automake via autoreconf.
-AT_CHECK([automake --version || exit 77], [], [stdout], [ignore])
-AT_CHECK([[grep '[1-9]\.[0-9]' stdout || exit 77]], [], [ignore])
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
 
-AT_DATA([configure.in],
+AT_DATA([configure.ac],
 [[AC_INIT(GNU foo, 1.0)
 AM_INIT_AUTOMAKE
 AC_CONFIG_FILES([HeeHee])
@@ -1824,12 +2020,780 @@ AC_OUTPUT
 ]])
 
 AT_DATA([HeeHee.am],
-[[# Humans do no worse than `GNUmakefile.am'.
+[[# Humans do no worse than 'GNUmakefile.am'.
 AUTOMAKE_OPTIONS = foreign 1.8
 ]])
 
 AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr],
 	 [AT_CHECK([grep 'require.*1\.8' stderr && exit 77], [1])])
 AT_CHECK([test -f HeeHee.in])
+
+AT_CLEANUP
+
+## -------------------- ##
+## Running libtoolize.  ##
+## -------------------- ##
+
+AT_SETUP([Package requiring libtool])
+AT_KEYWORDS([autoreconf libtool])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_LIBTOOL
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+LT_INIT
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+]])
+
+# autoreconf will only notice that it needs to run libtoolize if
+# libtool's .m4 files are visible to aclocal.  The test harness has
+# deliberately suppressed use of third-party .m4 files by aclocal,
+# because there may be bugs in those files that would cause spurious
+# test failures.  Get libtoolize to tell us the names of the relevant
+# .m4 files, and link them into the per-package m4 directory specified
+# in configure.ac and Makefile.am.
+#
+# (If autoreconf ran libtoolize *before* aclocal, it would handle this
+# for us, but it doesn't, for good reason; we *have* to do that for
+# autopoint and it's a mess.)
+
+mkdir m4
+$LIBTOOLIZE -n -v -i 2> /dev/null |
+  sed -e '/ \(ln -s\|cp\) /!d; / m4$/!d; s/ m4$//; s/^.* \(ln -s\|cp\) //' |
+  while read f; do cp "$f" m4; done
+
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+AT_CHECK([$EGREP 'running: .*libtoolize' stderr], 0, [ignore], [ignore])
+
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+## -------------------- ##
+## Running autopoint.   ##
+## -------------------- ##
+
+AT_SETUP([Package requiring autopoint (AM_GNU_GETTEXT + _VERSION)])
+AT_KEYWORDS([autoreconf autopoint])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AM_GNU_GETTEXT([external])
+# This is the oldest version of gettext.m4 that defines the
+# AM_GNU_GETTEXT_VERSION macro.
+AM_GNU_GETTEXT_VERSION([0.11.4])
+
+AC_CONFIG_FILES([Makefile po/Makefile.in])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+SUBDIRS = po
+]])
+
+# autoreconf runs autopoint before aclocal, so we don't need to
+# worry about the m4 files being unavailable as we do for libtool.
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+AT_CHECK([$EGREP 'running: .*autopoint' stderr], 0, [ignore], [ignore])
+
+AT_CHECK_CONFIGURE([--no-create])
+
+# Because we're intentionally calling for very old gettext infrastructure,
+# config.status will cough up a warning about po/Makefile.in.in but
+# should otherwise run fine.
+AT_CHECK([./config.status], [0],
+[[config.status: creating Makefile
+config.status: creating po/Makefile.in
+config.status: executing default-1 commands
+config.status: executing depfiles commands
+]],
+[[config.status: WARNING:  'po/Makefile.in.in' seems to ignore the --datarootdir setting
+]])
+
+AT_CLEANUP
+
+
+AT_SETUP([Package requiring autopoint (AM_GNU_GETTEXT + _REQUIRE_VERSION)])
+AT_KEYWORDS([autoreconf autopoint])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AM_GNU_GETTEXT([external])
+# This is the oldest version of gettext.m4 that defines the
+# AM_GNU_GETTEXT_REQUIRE_VERSION macro.
+AM_GNU_GETTEXT_REQUIRE_VERSION([0.19.6])
+
+AC_CONFIG_FILES([Makefile po/Makefile.in])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+SUBDIRS = po
+]])
+
+# autoreconf runs autopoint before aclocal, so we don't need to
+# worry about the m4 files being unavailable as we do for libtool.
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+AT_CHECK([$EGREP 'running: .*autopoint' stderr], 0, [ignore], [ignore])
+
+# The requested version of gettext.m4 is new enough that its
+# po/Makefile.in.in does not provoke warnings from config.status.
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+AT_SETUP([Package requiring autopoint (AM_GNU_GETTEXT alone)])
+AT_KEYWORDS([autoreconf autopoint])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AM_GNU_GETTEXT([external])
+
+AC_CONFIG_FILES([Makefile po/Makefile.in])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+SUBDIRS = po
+]])
+
+# autoreconf runs autopoint before aclocal, so we don't need to
+# worry about the m4 files being unavailable as we do for libtool.
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+
+# autoreconf should have completed successfully regardless of what
+# version of autopoint is available; however, if we have an old
+# autopoint, it will not have run autopoint, and the generated
+# configure script will not work.
+
+AS_IF([$at_autopoint_modern], [
+  AT_CHECK([$EGREP 'running: .*autopoint' stderr], 0, [ignore], [ignore])
+  AT_CHECK_CONFIGURE
+], [
+  AT_CHECK([$EGREP 'not running autopoint because it is too old' stderr],
+           0, [ignore], [ignore])
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Package requiring autopoint (AM_ICONV alone)])
+AT_KEYWORDS([autoreconf autopoint])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AM_ICONV
+
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+]])
+
+# autoreconf runs autopoint before aclocal, so we don't need to
+# worry about the m4 files being unavailable as we do for libtool.
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+
+# autoreconf should have completed successfully regardless of what
+# version of autopoint is available; however, if we have an old
+# autopoint, it will not have run autopoint, and the generated
+# configure script will not work.
+
+AS_IF([$at_autopoint_modern], [
+  AT_CHECK([$EGREP 'running: .*autopoint' stderr], 0, [ignore], [ignore])
+  AT_CHECK_CONFIGURE
+], [
+  AT_CHECK([$EGREP 'not running autopoint because it is too old' stderr],
+           0, [ignore], [ignore])
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Package requiring autopoint (AC_LIB_LINKFLAGS alone)])
+AT_KEYWORDS([autoreconf autopoint])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AC_LIB_LINKFLAGS
+
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+]])
+
+# autoreconf runs autopoint before aclocal, so we don't need to
+# worry about the m4 files being unavailable as we do for libtool.
+AT_CHECK([autoreconf -Wall -v -i], 0, [ignore], [stderr])
+
+# autoreconf should have completed successfully regardless of what
+# version of autopoint is available; however, if we have an old
+# autopoint, it will not have run autopoint, and the generated
+# configure script will not work.
+
+AS_IF([$at_autopoint_modern], [
+  AT_CHECK([$EGREP 'running: .*autopoint' stderr], 0, [ignore], [ignore])
+  AT_CHECK_CONFIGURE
+], [
+  AT_CHECK([$EGREP 'not running autopoint because it is too old' stderr],
+           0, [ignore], [ignore])
+])
+
+AT_CLEANUP
+
+
+## ---------------------------------------------------- ##
+## autoreconf --exclude (aclocal, automake, autoconf).  ##
+## ---------------------------------------------------- ##
+
+AT_SETUP([autoreconf --exclude (aclocal, automake, autoconf)])
+AT_KEYWORDS([autoreconf])
+
+# This test should work even if we *don't* have aclocal or automake,
+# because we're telling autoreconf not to run them.
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AM_INIT_AUTOMAKE
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+]])
+
+AT_STATE_SAVE_DIR([before])
+
+# This should do nothing, as each of the tools it would normally run have
+# been excluded.
+AT_CHECK([autoreconf -Wall -v -i -x aclocal,automake,autoconf], 0, [], [ignore])
+AT_CHECK_ENV
+rm -f state-ls.after
+
+# This should run autoconf, which will complain about not having any available
+# definition for AM_INIT_AUTOMAKE and bomb out.
+AT_CHECK([autoreconf -Wall -v -i -x aclocal,automake], 1, [], [stderr])
+AT_CHECK([$EGREP 'not running aclocal' stderr], 0, [ignore], [ignore])
+AT_CHECK([$EGREP 'running: .*autoconf' stderr], 0, [ignore], [ignore])
+AT_CHECK(
+  [$EGREP 'error: undefined or overquoted macro: AM_INIT_AUTOMAKE' stderr],
+  0, [ignore], [ignore])
+
+# If we supply a fake definition of AM_INIT_AUTOMAKE, autoconf should now
+# succeed.
+AT_DATA([aclocal.m4],
+[[m4_define([AM_INIT_AUTOMAKE])
+]])
+
+# The 'not running aclocal' message changes to 'not using aclocal' because
+# autoreconf detects that our stub aclocal.m4 was not generated by aclocal.
+AT_CHECK([autoreconf -Wall -v -i -x aclocal,automake], 0, [], [stderr])
+AT_CHECK([$EGREP 'not using aclocal' stderr], 0, [ignore], [ignore])
+AT_CHECK([$EGREP 'running: .*autoconf' stderr], 0, [ignore], [ignore])
+AT_CHECK(
+  [$EGREP 'error: undefined or overquoted macro: AM_INIT_AUTOMAKE' stderr],
+  1, [ignore], [ignore])
+
+# The generated configure script should run fine with --no-create.
+AT_CHECK_CONFIGURE([--no-create])
+
+# However, config.status should fail as Makefile.in does not exist.
+AT_CHECK([./config.status], 1, [], [stderr])
+AT_CHECK(
+  [$EGREP "error: cannot find input file: 'Makefile\\.in'" stderr],
+  0, [ignore], [ignore])
+
+AT_CHECK_ENV
+
+AT_CLEANUP
+
+
+## ----------------------------------- ##
+## autoreconf --exclude (libtoolize).  ##
+## ----------------------------------- ##
+
+AT_SETUP([autoreconf --exclude (libtoolize)])
+AT_KEYWORDS([autoreconf])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_LIBTOOL
+
+# This test needs autoreconf to *think* it needs to run libtoolize,
+# otherwise the --exclude option won't have any effect.
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+LT_INIT
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+]])
+
+# See commentary in the 'Package requiring libtool' test for further
+# explanation of what this does.
+
+mkdir m4
+$LIBTOOLIZE -n -v -i 2> /dev/null |
+  sed -e '/ \(ln -s\|cp\) /!d; / m4$/!d; s/ m4$//; s/^.* \(ln -s\|cp\) //' |
+  while read f; do cp "$f" m4; done
+
+# This run will fail at the automake stage because automake will notice
+# that ltmain.sh is missing.
+AT_CHECK([autoreconf -Wall -v -i --exclude libtoolize], 1, [ignore], [stderr])
+AT_CHECK([$EGREP 'not running libtoolize' stderr], 0, [ignore], [ignore])
+AT_CHECK(
+  [$EGREP 'required file .\./ltmain\.sh. not found' stderr],
+  0, [ignore], [ignore])
+
+# Create a fake ltmain.sh to get past the above failure.
+AT_DATA([ltmain.sh],
+[[#! /bin/sh
+exit 1
+]])
+chmod +x ltmain.sh
+
+# This run of autoreconf should succeed.
+AT_CHECK([autoreconf -Wall -v -i --exclude libtoolize], 0, [ignore], [stderr])
+AT_CHECK([$EGREP 'not running libtoolize' stderr], 0, [ignore], [ignore])
+
+# ./configure does not need to run ./ltmain.sh, so this should also succeed.
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+## ----------------------------------- ##
+## autoreconf --exclude (libtoolize).  ##
+## ----------------------------------- ##
+
+AT_SETUP([autoreconf --exclude (autopoint)])
+AT_KEYWORDS([autoreconf])
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+AT_REQUIRE_AUTOPOINT
+
+# This test needs autoreconf to *think* it needs to run autopoint,
+# otherwise the --exclude option won't have any effect.
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AC_CONFIG_MACRO_DIRS([m4])
+AM_INIT_AUTOMAKE
+AM_GNU_GETTEXT([external])
+# This is the oldest version of gettext.m4 that defines the
+# AM_GNU_GETTEXT_VERSION macro.
+AM_GNU_GETTEXT_VERSION([0.11.4])
+
+AC_CONFIG_FILES([Makefile po/Makefile.in])
+AC_OUTPUT
+]])
+
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = -I m4
+SUBDIRS = po
+]])
+
+mkdir m4
+
+# This run will fail at the autoconf stage because there won't be any
+# definition of AM_GNU_GETTEXT nor AM_GNU_GETTEXT_VERSION available.
+AT_CHECK([autoreconf -Wall -v -i --exclude autopoint], 1, [ignore], [stderr])
+AT_CHECK([$EGREP 'not running autopoint' stderr], 0, [ignore], [ignore])
+AT_CHECK(
+  [$EGREP 'undefined or overquoted macro: AM_GNU_GETTEXT' stderr],
+  0, [ignore], [ignore])
+AT_CHECK(
+  [$EGREP 'undefined or overquoted macro: AM_GNU_GETTEXT_VERSION' stderr],
+  0, [ignore], [ignore])
+
+# Create a fake gettext.m4 to get past the above failures.
+AT_DATA([m4/gettext_stub.m4],
+[[AC@&t@_DEFUN([AM_GNU_GETTEXT])
+AC@&t@_DEFUN([AM_GNU_GETTEXT_VERSION])
+]])
+
+# Also create a fake po/Makefile.in.in.
+mkdir po
+AT_DATA([po/Makefile.in.in],
+[[# stub
+]])
+
+# This run of autoreconf should succeed.
+AT_CHECK([autoreconf -Wall -v -i --exclude autopoint], 0, [ignore], [stderr])
+AT_CHECK([$EGREP 'not running autopoint' stderr], 0, [ignore], [ignore])
+
+# The stubbed-out macros should permit configure to run to completion.
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+## ------------------------------ ##
+## Specific warnings options.     ##
+## ------------------------------ ##
+
+AT_SETUP([Specific warnings options for autoreconf])
+AT_KEYWORDS([autoreconf])
+
+# If autoreconf is given a -W option that's mentioned in its own
+# --help output, that option should not cause errors, even if some
+# of the subsidiary programs don't support it.
+
+AT_REQUIRE_AUTOMAKE
+AT_REQUIRE_ACLOCAL
+
+AT_DATA([configure.ac],
+[[AC_INIT(GNU foo, 1.0)
+AM_INIT_AUTOMAKE
+AC_CONFIG_HEADERS([config.h])
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+]])
+
+AT_DATA([Makefile.am],
+[[AUTOMAKE_OPTIONS = foreign
+]])
+
+# To silence complaints about required helper scripts from automake.
+# We aren't going to run the generated Makefile so we don't need the
+# real helper scripts.
+AT_DATA([install-sh], [])
+AT_DATA([missing], [])
+
+# In order to cut down the time this test takes, we do not test all
+# of the supported warning categories, just the most common case
+# (-Wall) and some specific categories that are known to have been a
+# problem in the past.
+AT_CHECK([autoreconf -Werror -Wall], 0, [], [])
+rm -rf configure config.h.in Makefile.in aclocal.m4 autom4te.cache
+
+AT_CHECK([autoreconf -Werror -Wcross], 0, [], [])
+rm -rf configure config.h.in Makefile.in aclocal.m4 autom4te.cache
+
+AT_CHECK([autoreconf -Werror -Wportability-recursive], 0, [], [])
+rm -rf configure config.h.in Makefile.in aclocal.m4 autom4te.cache
+
+AT_CLEANUP
+
+## ------------------------- ##
+## Missing auxiliary files.  ##
+## ------------------------- ##
+
+AT_SETUP([Missing auxiliary files (config.*)])
+AT_KEYWORDS([autoreconf])
+
+AT_SUPPRESS_ACLOCAL
+AT_DATA([configure.ac],
+[[AC_INIT([GNU foo], [1.0])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_CANONICAL_HOST
+AC_OUTPUT
+]])
+
+AT_CHECK_AUTOCONF
+
+# Both configure and autoreconf should detect the missing files.
+AT_CHECK_CONFIGURE([], [1], [ignore],
+[configure: error: cannot find required auxiliary files: config.guess config.sub
+])
+
+AT_CHECK([autoreconf], 1, [],
+[configure.ac: error: required file 'config.sub' not found
+configure.ac: error: required file 'config.guess' not found
+configure.ac:   try running autoreconf --install
+])
+
+# If only one file is missing, the error messages should only report
+# that one.  Also, the above invocation of autoreconf should _not_
+# have created build-aux, because it wasn't called with --install.
+AT_CHECK([test ! -e build-aux])
+mkdir build-aux
+: > build-aux/config.guess
+
+AT_CHECK_CONFIGURE([], [1], [ignore],
+[configure: error: cannot find required auxiliary files: config.sub
+])
+
+AT_CHECK([autoreconf], 1, [],
+[configure.ac: error: required file 'config.sub' not found
+configure.ac:   try running autoreconf --install
+])
+
+# Missing aux files should not interfere with --help and --version.
+AT_CHECK_CONFIGURE([--help], [0], [ignore], [ignore])
+AT_CHECK_CONFIGURE([--version], [0], [ignore], [ignore])
+
+# autoreconf --install should be able to install config.sub and config.guess.
+rm build-aux/config.guess
+AT_CHECK([autoreconf --install])
+
+AT_CHECK([test -x build-aux/config.guess])
+AT_CHECK([test -x build-aux/config.sub])
+AT_CHECK([test ! -e build-aux/install-sh])
+
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+AT_SETUP([Missing auxiliary files (install-sh)])
+AT_KEYWORDS([autoreconf])
+
+# Same as "Missing auxiliary files (config.*)" except that the
+# configure script _doesn't_ need config.{sub,guess} but does need
+# install-sh.
+
+AT_SUPPRESS_ACLOCAL
+AT_DATA([configure.ac],
+[[AC_INIT([GNU foo], [1.0])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_PROG_INSTALL
+AC_OUTPUT
+]])
+
+AT_CHECK_AUTOCONF
+
+# Both configure and autoreconf should detect the missing files.
+AT_CHECK_CONFIGURE([], [1], [ignore],
+[configure: error: cannot find required auxiliary files: install-sh
+])
+
+AT_CHECK([autoreconf], 1, [],
+[configure.ac: error: required file 'install-sh' not found
+configure.ac:   try running autoreconf --install
+])
+AT_CHECK([test ! -e build-aux])
+
+AT_CHECK_CONFIGURE([--help], [0], [ignore], [ignore])
+AT_CHECK_CONFIGURE([--version], [0], [ignore], [ignore])
+
+AT_CHECK([autoreconf --install])
+
+AT_CHECK([test ! -e build-aux/config.guess])
+AT_CHECK([test ! -e build-aux/config.sub])
+AT_CHECK([test -x build-aux/install-sh])
+
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+AT_SETUP([Missing auxiliary files (foreign)])
+AT_KEYWORDS([autoreconf])
+
+# If an aux file is required that autoreconf doesn't know how to install,
+# it shouldn't suggest autoreconf --install.
+# This also verifies that AC_REQUIRE_AUX_FILE can be used outside of a
+# macro definition, which was always the intent, and was recommended
+# usage in some automake recipes, but which was broken in autoconf
+# beta 2.69d (see https://savannah.gnu.org/support/?110363).
+
+AT_SUPPRESS_ACLOCAL
+AT_DATA([configure.ac],
+[[AC_INIT([GNU foo], [1.0])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_REQUIRE_AUX_FILE([tap-driver.sh])
+AC_OUTPUT
+]])
+
+AT_CHECK_AUTOCONF
+AT_CHECK_CONFIGURE([], [1], [ignore],
+[configure: error: cannot find required auxiliary files: tap-driver.sh
+])
+
+AT_CHECK([autoreconf], 1, [],
+[configure.ac: error: required file 'tap-driver.sh' not found
+])
+AT_CHECK([test ! -e build-aux])
+
+AT_CHECK([autoreconf --install], 1, [],
+[configure.ac: error: required file 'tap-driver.sh' not found
+])
+# autoreconf --install always creates the aux directory.
+AT_CHECK([test -e build-aux])
+
+touch build-aux/tap-driver.sh
+
+AT_CHECK([autoreconf])
+AT_CHECK_CONFIGURE
+
+AT_CLEANUP
+
+
+AT_SETUP([Missing auxiliary files (--force)])
+AT_KEYWORDS([autoreconf])
+
+# Aux files that already exist should not be overwritten, unless
+# --force is used, in which case they *should* be overwritten.
+# Additional wrinkle: in case automake got to the files we install
+# first, we need to *not* overwrite a newer copy supplied by them.
+
+AT_SUPPRESS_ACLOCAL
+AT_DATA([configure.ac],
+[[AC_INIT([GNU foo], [1.0])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_PROG_INSTALL
+AC_CANONICAL_HOST
+AC_OUTPUT
+]])
+
+mkdir build-aux
+
+AT_DATA([build-aux/config-guess.old],
+[[#! /bin/sh
+timestamp='1970-01-01'
+printf '%s\n' 'frobozz-bogon-bogos1'
+]])
+
+AT_DATA([build-aux/config-sub.new],
+[[#! /bin/sh
+scriptversion='9999-12-31'
+printf '%s\n' "$*"
+]])
+
+AT_DATA([build-aux/install-sh.old],
+[[#! /bin/sh
+# Old versions of install-sh did not have a timestamp line.
+]])
+
+cp build-aux/config-guess.old build-aux/config.guess
+cp build-aux/config-sub.new build-aux/config.sub
+cp build-aux/install-sh.old build-aux/install-sh
+chmod +x build-aux/config.sub build-aux/config.guess build-aux/install-sh
+
+# This pass should not change any of the files.
+AT_CHECK([autoreconf --install])
+AT_CMP([build-aux/config-guess.old], [build-aux/config.guess])
+AT_CMP([build-aux/config-sub.new], [build-aux/config.sub])
+AT_CMP([build-aux/install-sh.old], [build-aux/install-sh])
+
+# This pass should change only config.guess and install-sh, not config.sub.
+AT_CHECK([autoreconf --install --force])
+AT_CHECK(
+  [if cmp build-aux/config-guess.old build-aux/config.guess > /dev/null 2>&1
+  then exit 1
+  fi])
+AT_CMP([build-aux/config-sub.new], [build-aux/config.sub])
+AT_CHECK(
+  [if cmp build-aux/install-sh.old build-aux/install-sh > /dev/null 2>&1
+  then exit 1
+  fi])
+
+
+AT_CLEANUP
+
+## ------------------------------ ##
+## Files clobbered by AC_OPENMP.  ##
+## ------------------------------ ##
+
+AT_SETUP([Files clobbered by AC_OPENMP])
+
+AT_CONFIGURE_AC(
+[[AC_PROG_CC
+AC_OPENMP
+]])
+
+AT_CHECK_AUTOHEADER
+
+# autoconf should bomb out if either 'mp' or 'openmp' exists in the
+# srcdir.
+AT_DATA([mp])
+AT_CHECK_AUTOCONF([], [1], [], [stderr])
+AT_CHECK([grep "clobbers files named 'mp' and 'penmp'" stderr],
+         [0], [ignore], [ignore])
+rm -f mp
+
+AT_DATA([penmp])
+AT_CHECK_AUTOCONF([], [1], [], [stderr])
+AT_CHECK([grep "clobbers files named 'mp' and 'penmp'" stderr],
+         [0], [ignore], [ignore])
+rm -f penmp
+
+# If neither of these files exist, autoconf should go through...
+AT_CHECK_AUTOCONF
+
+# ... but configure should bomb out, and *not* delete the files,
+# if they are added after autoconf is run.
+AT_DATA([mp])
+AT_CHECK_CONFIGURE([], [1], [], [stderr])
+AT_CHECK([test -e mp])
+AT_CHECK([grep "clobbers files named 'mp' and 'penmp'" stderr],
+         [0], [ignore], [ignore])
+rm -f mp
+
+AT_DATA([penmp])
+AT_CHECK_CONFIGURE([], [1], [], [stderr])
+AT_CHECK([test -e penmp])
+AT_CHECK([grep "clobbers files named 'mp' and 'penmp'" stderr],
+         [0], [ignore], [ignore])
+rm -f penmp
+
+AT_CHECK_CONFIGURE
+AT_CHECK_ENV
 
 AT_CLEANUP
