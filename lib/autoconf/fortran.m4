@@ -2144,6 +2144,32 @@ AC_DEFUN([AC_FC_HAVE_PERCENTLOC],
 ])# AC_FC_HAVE_PERCENTLOC
 
 
+# AC_FC_HAVE_BOZ
+# --------------
+# Test whether the FC compiler supports BOZ constants in the Fortran
+# 95 style. These are integer constants written in the format
+# B'xxx', O'xxx' and Z'xxx'. If so set the preprocessor variable
+# HAVE_BOZ to be 1.
+AC_DEFUN([AC_FC_HAVE_BOZ],
+         [AC_REQUIRE([AC_PROG_FC])dnl
+          AC_CACHE_CHECK([whether ${FC} supports F95 BOZ constants],
+                         [ac_cv_fc_have_boz],
+                         [AC_LANG_PUSH([Fortran])
+                          AC_COMPILE_IFELSE([AC_LANG_PROGRAM([],[
+      INTEGER I, J, K, L
+      DATA J / B'1111111111111111' /,
+     :     K / O'7777' /,
+     :     L / Z'FF' /
+])],
+                          ac_cv_fc_have_boz=yes,
+                          ac_cv_fc_have_boz=no)
+                          AC_LANG_POP([Fortran])])
+          if test $ac_cv_fc_have_boz = yes; then
+              AC_DEFINE([HAVE_BOZ], 1,
+                        [Define to 1 if the Fortran compiler supports F95 boz constants])
+          fi
+])# AC_FC_HAVE_BOZ
+
 
 # _AC_FC_CRAY_POINTERS([ACTION-IF-SUCCESS], [ACTION-IF-FAILURE = FAILURE])
 #-------------------------------------------------------------------------
