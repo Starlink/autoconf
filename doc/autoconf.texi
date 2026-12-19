@@ -8548,6 +8548,16 @@ If so set the preprocessor variable @code{HAVE_BOZ} to be 1. This should
 be true of all Fortran 95, and later, compilers.
 @end defmac
 
+@defmac AC_FC_HAVE_TYPELESS_BOZ
+@acindex AC_FC_HAVE_TYPELESS_BOZ
+
+Test whether the Fortran compiler (@code{$FC}) supports typeless BOZ
+constants in the Fortran 95 style. These are constants written in the
+format @code{X'xxx'} that allow the initialisation of any type of
+variable to a specific bit pattern. If so set the preprocessor variable
+@code{HAVE_TYPELESS_BOZ} to be 1.
+@end defmac
+
 @defmac AC_FC_OPEN_SPECIFIERS (@var{specifier}@dots{})
 @acindex AC_FC_OPEN_SPECIFIERS
 
