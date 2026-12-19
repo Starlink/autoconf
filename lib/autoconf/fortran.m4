@@ -335,9 +335,18 @@ AC_DEFUN([_AC_FC_DIALECT_YEAR],
 #  ifort, previously ifc: Intel Fortran 95 compiler for Linux/x86
 #  efc: Intel Fortran 95 compiler for IA64
 #  nagfor: NAGWare Fortran 77/90/95 compiler
-m4_define([_AC_F95_FC], [gfortran g95 xlf95 f95 fort ifort ifc efc pgfortran pgf95 lf95 ftn nagfor])
+#  f77 -old_f77: DIGITAL Fortran 77 (as opposed to f90 in F77 mode)
+#
+# Must check for lf95 before f95 - some Lahey versions ship an f95 binary
+# in the default path that must be avoided.
+# (A proper fix would involve being able to go back and try another compiler
+#  if the first one fails, but that requires a major reworking of much of
+#  autoconf. The same problem arises (with no easy solution) on some Digital
+#  compilers: f95 fails on .F files, f90 succeeds.)
+#
+m4_define([_AC_F95_FC], [gfortran g95 lf95 xlf95 f95 fort ifc ifort efc pgfortran pgf95 ftn nagfor])
 m4_define([_AC_F90_FC], [xlf90 f90 pgf90 pghpf epcf90])
-m4_define([_AC_F77_FC], [g77 xlf f77 frt pgf77 cf77 fort77 fl32 af77])
+m4_define([_AC_F77_FC], [g77 f77 xlf frt pgf77 cf77 fort77 fl32 af77 'f77 -old_f77'])
 AC_DEFUN([_AC_PROG_FC],
 [_AC_FORTRAN_ASSERT()dnl
 AC_CHECK_TOOLS([]_AC_FC[],
