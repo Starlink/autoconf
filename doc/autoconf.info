@@ -1,7 +1,7 @@
 This is autoconf.info, produced by makeinfo version 7.2 from
 autoconf.texi.
 
-This manual (17 March 2026) is for GNU Autoconf (version 2.73), a
+This manual (19 December 2026) is for GNU Autoconf (version 2.73), a
 package for creating scripts to configure source code packages using
 templates and an M4 macro package.
 
@@ -45,7 +45,7 @@ File: autoconf.info,  Node: Top,  Next: Introduction,  Up: (dir)
 Autoconf
 ********
 
-This manual (17 March 2026) is for GNU Autoconf (version 2.73), a
+This manual (19 December 2026) is for GNU Autoconf (version 2.73), a
 package for creating scripts to configure source code packages using
 templates and an M4 macro package.
 
@@ -6820,6 +6820,96 @@ Choice::).
 
      The result of this test, or ‘none’ or ‘unknown’, is cached in the
      ‘ac_cv_f77_cray_ptr’ or ‘ac_cv_fc_cray_ptr’ variable.
+
+ — Macro: AC_FC_CHECK_INTRINSICS(INTRINSIC-FUNCTION...)
+
+     Like ‘AC_CHECK_FUNCS’, but instead determine the intrinsics
+     available to the Fortran compiler.  For each intrinsic in the
+     (whitespace-separated and case-insensitive) argument list, define
+     ‘HAVE_INTRINSIC_INTRINSIC-FUNCTION’ (uppercased) if it is
+     available.  For example, ‘AC_FC_CHECK_INTRINSICS(sin)’ would define
+     ‘HAVE_INTRINSIC_SIN’ if the ‘sin’ intrinsic function were available
+     (there are probably rather few Fortrans which don’t have this
+     function).
+
+     The macro works for both intrinsic functions and intrinsic
+     subroutines.
+
+ — Macro: AC_FC_HAVE_PERCENTVAL
+
+     Test whether the Fortran compiler (‘$FC’) has the ‘%VAL’ extension.
+     If so, define the preprocessor variable ‘HAVE_PERCENTVAL’ to be 1.
+
+ — Macro: AC_FC_HAVE_PERCENTLOC
+
+     Test whether the Fortran compiler (‘$FC’) has the ‘%LOC’ extension.
+     If so, define the preprocessor variable ‘HAVE_PERCENTLOC’ to be 1.
+
+ — Macro: AC_FC_HAVE_BOZ
+
+     Test whether the Fortran compiler (‘$FC’) supports BOZ constants in
+     the Fortran 95 style.  These are integer constants written in the
+     format ‘B'xxx'’, ‘O'xxx'’ and ‘Z'xxx'’.  If so set the preprocessor
+     variable ‘HAVE_BOZ’ to be 1.  This should be true of all Fortran
+     95, and later, compilers.
+
+ — Macro: AC_FC_HAVE_TYPELESS_BOZ
+
+     Test whether the Fortran compiler (‘$FC’) supports typeless BOZ
+     constants in the Fortran 95 style.  These are constants written in
+     the format ‘X'xxx'’ that allow the initialisation of any type of
+     variable to a specific bit pattern.  If so set the preprocessor
+     variable ‘HAVE_TYPELESS_BOZ’ to be 1.
+
+ — Macro: AC_FC_HAVE_OLD_TYPELESS_BOZ
+
+     Test whether the Fortran compiler (‘$FC’) supports typeless BOZ
+     constants in the OLD (VMS and g77) Fortran style.  These are
+     constants written in the format ‘'xxx'X’, which allow the
+     initialisation of any type to a specific bit pattern.  If so set
+     the preprocessor variable ‘HAVE_OLD_TYPELESS_BOZ’ to be 1.
+
+ — Macro: AC_FC_HAVE_VOLATILE
+
+     Test whether the Fortran compiler (‘$FC’) supports the VOLATILE
+     statement.  VOLATILE is used to stop the optimisation of a
+     variable, so that it can be modified outside of the program itself.
+     If supported the preprocessor variable HAVE_VOLATILE is set to be
+     1.
+
+ — Macro: AC_FC_OPEN_SPECIFIERS(SPECIFIER...)
+
+     The Fortran OPEN statement is a rich source of portability
+     problems, since there are numerous common extensions which consist
+     of extra specifiers, several of which are useful when they are
+     available.
+
+     For each of the specifiers in the (whitespace-separated) argument
+     list, define ‘HAVE_FC_OPEN_MUNGEDSPECIFIER’ if the specifier may be
+     given as argument to the ‘OPEN’ statement.  The MUNGEDSPECIFIER is
+     the SPECIFIER argument converted to uppercase and with all
+     characters outside ‘[a-zA-Z0-9_]’ deleted.  Note that this may
+     include ‘specifiers’ such as ‘access='append'’ and
+     ‘[access='sequential',recl=1]’ (note quoting of comma) to check
+     combinations of specifiers.  You may not include a space in the
+     ‘specifier’, even quoted.  Each argument must be a maximum of 65
+     characters in length (to abide by Fortran 77 line-length limits).
+
+ — Macro: AC_FC_RECL_UNIT
+
+     When opening a file for direct access, you must specify the record
+     length with the ‘OPEN’ specifier ‘RECL’; however in the case of
+     unformatted direct access files, the _units_ of this specifier are
+     processor dependent, and may be words or bytes.  This macro
+     determines the units and defines ‘FC_RECL_UNIT’ to contain the
+     number of bytes (1, 2, 4, 8, ...) in the processor’s unit of
+     measurement.
+
+     Note that unformatted files are not themselves portable, and should
+     only be used as either temporary files, or as data files which will
+     be read by a program or library compiled with the same Fortran
+     processor.  With this macro, however, you can at least code the
+     handling of such files in a portable way.
 
 
 File: autoconf.info,  Node: Go Compiler,  Next: Algol 68 Compiler,  Prev: Fortran Compiler,  Up: Compilers and Preprocessors
@@ -24092,6 +24182,15 @@ This is an alphabetical list of the Autoconf macros.
  [index ]
 * Menu:
 
+* AC_AC_FC_CHECK_INTRINSICS:             Fortran Compiler.    (line 546)
+* AC_AC_FC_HAVE_BOZ:                     Fortran Compiler.    (line 570)
+* AC_AC_FC_HAVE_OLD_TYPELESS_BOZ:        Fortran Compiler.    (line 586)
+* AC_AC_FC_HAVE_PERCENTLOC:              Fortran Compiler.    (line 565)
+* AC_AC_FC_HAVE_PERCENTVAL:              Fortran Compiler.    (line 560)
+* AC_AC_FC_HAVE_TYPELESS_BOZ:            Fortran Compiler.    (line 578)
+* AC_AC_FC_HAVE_VOLATILE:                Fortran Compiler.    (line 594)
+* AC_AC_FC_OPEN_SPECIFIERS:              Fortran Compiler.    (line 602)
+* AC_AC_FC_RECL_UNIT:                    Fortran Compiler.    (line 620)
 * AC_ACT_IFELSE:                         AC_ACT_IFELSE vs AC_TRY_ACT.
                                                               (line   6)
 * AC_AIX:                                Obsolete Macros.     (line  20)
@@ -25850,385 +25949,385 @@ introduced in this document.
 
 
 Tag Table:
-Node: Top1984
-Node: Introduction21501
-Node: The GNU Build System28065
-Node: Automake29046
-Node: Gnulib31084
-Node: Libtool32489
-Node: Pointers33916
-Ref: Pointers-Footnote-135237
-Node: Making configure Scripts35401
-Node: Writing Autoconf Input38846
-Node: Shell Script Compiler40438
-Node: Autoconf Language42855
-Node: Autoconf Input Layout50448
-Node: autoscan Invocation51892
-Node: ifnames Invocation54588
-Node: autoconf Invocation55889
-Node: autoreconf Invocation61280
-Node: Setup68206
-Node: Initializing configure69538
-Ref: AC_INIT70075
-Node: Versioning76032
-Node: Notices77926
-Node: Input79253
-Ref: AC_CONFIG_SRCDIR79530
-Node: Output85665
-Ref: AC_OUTPUT86116
-Ref: AC_PROG_MAKE_SET87824
-Node: Configuration Actions88294
-Node: Configuration Files93805
-Ref: AC_CONFIG_FILES94066
-Node: Makefile Substitutions95411
-Node: Preset Output Variables97219
-Node: Installation Directory Variables107204
-Node: Changed Directory Variables115797
-Node: Build Directories118447
-Node: Automatic Remaking120603
-Node: Configuration Headers122827
-Node: Header Templates126616
-Node: autoheader Invocation129474
-Node: Autoheader Macros134063
-Node: Configuration Commands136116
-Ref: AC_CONFIG_COMMANDS136640
-Node: Configuration Links138027
-Ref: AC_CONFIG_LINKS138482
-Node: Subdirectories139575
-Node: Default Prefix142195
-Ref: AC_PREFIX_PROGRAM143130
-Node: Existing Tests143693
-Node: Common Behavior145500
-Node: Standard Symbols146139
-Node: Default Includes146736
-Node: Alternative Programs151240
-Node: Particular Programs151928
-Ref: AC_PROG_LEX157866
-Ref: AC_PROG_LN_S162558
-Node: Generic Programs164235
-Ref: AC_CHECK_PROG165229
-Ref: AC_CHECK_PROGS165961
-Ref: AC_PATH_PROG170041
-Ref: AC_PATH_PROGS170421
-Node: Files173501
-Node: Libraries174777
-Ref: AC_CHECK_LIB175018
-Ref: AC_SEARCH_LIBS177337
-Node: Library Functions178559
-Node: Function Portability179184
-Node: Particular Functions185858
-Ref: AC_FUNC_ALLOCA186190
-Ref: AC_FUNC_CLOSEDIR_VOID188223
-Ref: AC_FUNC_FORK190231
-Ref: AC_FUNC_FSEEKO191431
-Ref: AC_FUNC_GETLOADAVG192921
-Ref: AC_FUNC_GETMNTENT194565
-Ref: AC_FUNC_MMAP199317
-Ref: AC_FUNC_STRCOLL203170
-Ref: AC_FUNC_STRFTIME204458
-Ref: AC_FUNC_UTIME_NULL206143
-Ref: AC_FUNC_VPRINTF206510
-Node: Generic Functions207818
-Ref: AC_CHECK_FUNC208352
-Ref: AC_CHECK_FUNCS208993
-Node: Header Files213777
-Node: Header Portability214412
-Node: Particular Headers218081
-Ref: AC_HEADER_DIRENT219306
-Ref: AC_HEADER_MAJOR220908
-Ref: AC_HEADER_STAT222896
-Ref: AC_HEADER_STDC224154
-Node: Generic Headers226406
-Ref: AC_CHECK_HEADER226810
-Ref: AC_CHECK_HEADERS228223
-Node: Declarations231003
-Node: Particular Declarations231603
-Node: Generic Declarations231827
-Ref: AC_CHECK_DECLS233222
-Node: Structures235816
-Node: Particular Structures236435
-Ref: AC_STRUCT_ST_BLOCKS237558
-Ref: AC_STRUCT_TIMEZONE238312
-Node: Generic Structures238670
-Ref: AC_CHECK_MEMBERS239667
-Node: Types240510
-Node: Particular Types241032
-Ref: AC_TYPE_GETGROUPS241495
-Ref: AC_TYPE_MODE_T244694
-Ref: AC_TYPE_OFF_T244886
-Ref: AC_TYPE_PID_T245075
-Ref: AC_TYPE_SIZE_T245264
-Ref: AC_TYPE_UID_T245651
-Node: Generic Types247408
-Node: Compilers and Preprocessors249604
-Node: Specific Compiler Characteristics250957
-Node: Generic Compiler Characteristics252091
-Ref: AC_CHECK_SIZEOF252331
-Node: C Compiler258194
-Ref: AC_PROG_CC260066
-Ref: AC_PROG_CC_C_O264063
-Ref: AC_C_BIGENDIAN266068
-Ref: AC_C_CONST267926
-Ref: AC_C_INLINE271288
-Ref: AC_C_CHAR_UNSIGNED271532
-Node: C++ Compiler274509
-Node: Objective C Compiler277418
-Node: Objective C++ Compiler279036
-Node: Erlang Compiler and Interpreter280745
-Node: Fortran Compiler282866
-Node: Go Compiler309942
-Node: Algol 68 Compiler311061
-Node: System Services312441
-Ref: AC_PATH_X312692
-Ref: AC_PATH_XTRA313739
-Ref: AC_SYS_INTERPRETER314344
-Ref: AC_SYS_LARGEFILE314720
-Ref: AC_SYS_LONG_FILE_NAMES319853
-Ref: AC_SYS_YEAR2038320248
-Node: C and POSIX Variants320987
-Ref: AC_USE_SYSTEM_EXTENSIONS321370
-Node: Erlang Libraries325042
-Node: Writing Tests330169
-Node: Language Choice332136
-Ref: AC_LANG332641
-Ref: AC_LANG_PUSH334829
-Ref: Language Choice-Footnote-1336753
-Node: Writing Test Programs336909
-Node: Guidelines337487
-Node: Test Functions339837
-Node: Generating Sources341267
-Node: Running the Preprocessor347658
-Ref: AC_PREPROC_IFELSE348403
-Ref: AC_EGREP_HEADER350729
-Ref: AC_EGREP_CPP351209
-Node: Running the Compiler352593
-Node: Running the Linker354734
-Ref: AC_LINK_IFELSE355908
-Node: Runtime357158
-Ref: AC_RUN_IFELSE357942
-Node: Multiple Cases363256
-Node: Results365080
-Node: Defining Symbols365915
-Node: Setting Output Variables370913
-Node: Special Chars in Variables377098
-Node: Caching Results378394
-Node: Cache Variable Names382200
-Node: Cache Files383894
-Node: Cache Checkpointing386293
-Node: Printing Messages387693
-Ref: AC_MSG_RESULT389271
-Ref: AC_MSG_NOTICE389801
-Ref: AC_MSG_ERROR390177
-Ref: AC_MSG_WARN391054
-Node: Programming in M4391493
-Node: M4 Quotation392306
-Node: Active Characters393275
-Ref: Active Characters-Footnote-1394706
-Ref: Active Characters-Footnote-2394836
-Node: One Macro Call394862
-Node: Quoting and Parameters396452
-Node: Quotation and Nested Macros398838
-Node: Changequote is Evil401948
-Node: Quadrigraphs404571
-Node: Balancing Parentheses407401
-Node: Quotation Rule Of Thumb412125
-Node: Using autom4te415077
-Ref: Using autom4te-Footnote-1415744
-Node: autom4te Invocation415793
-Node: Customizing autom4te424721
-Node: Programming in M4sugar426058
-Node: Redefined M4 Macros427251
-Ref: m4_bpatsubst428828
-Ref: m4_bregexp429367
-Node: Diagnostic Macros436285
-Ref: m4_fatal437048
-Ref: m4_warn437292
-Node: Diversion support438914
-Ref: m4_divert_text445592
-Node: Conditional constructs446906
-Node: Looping constructs454534
-Ref: m4_foreach_w458212
-Node: Evaluation Macros465729
-Node: Text processing Macros474523
-Node: Number processing Macros484365
-Ref: m4_version_compare486792
-Node: Set manipulation Macros489141
-Node: Forbidden Patterns498411
-Node: Debugging via autom4te501566
-Node: Programming in M4sh503417
-Node: Common Shell Constructs504819
-Node: Polymorphic Variables513627
-Node: Initialization Macros523611
-Node: File Descriptor Macros529533
-Ref: AS_MESSAGE_LOG_FD530733
-Node: Writing Autoconf Macros532301
-Node: Macro Definitions533165
-Node: Macro Names536933
-Node: Dependencies Between Macros540812
-Node: Prerequisite Macros541500
-Node: Suggested Ordering548237
-Node: One-Shot Macros549836
-Node: Obsoleting Macros551225
-Ref: AU_DEFUN551986
-Node: Coding Style554421
-Node: Portable Shell562248
-Node: Systemology566413
-Node: Shellology568894
-Node: Invoking the Shell573142
-Node: Here-Documents574346
-Node: File Descriptors578046
-Node: Signal Handling584443
-Node: File System Conventions589767
-Node: Shell Pattern Matching595851
-Node: Shell Substitutions597567
-Node: Assignments615504
-Node: Parentheses617438
-Node: Special Shell Variables618446
-Node: Shell Functions632430
-Node: Limitations of Builtins635860
-Ref: !637642
-Ref: case641155
-Ref: echo647706
-Ref: export654919
-Ref: if661096
-Ref: set664947
-Ref: trap676746
-Ref: unset681483
-Node: Limitations of Usual Tools682638
-Ref: awk682937
-Ref: grep701707
-Ref: mkdir707852
-Ref: sed713874
-Ref: touch726163
-Node: Portable Make729915
-Node: $< in Ordinary Make Rules731638
-Node: Failure in Make Rules732124
-Node: Command Line Prefixes733322
-Node: Special Chars in Names734105
-Node: Backslash-Newline-Empty735099
-Node: Backslash-Newline Comments735716
-Node: Macros and Submakes736613
-Node: The Make Macro MAKEFLAGS739445
-Node: The Make Macro SHELL740377
-Node: Parallel Make742618
-Node: Comments in Make Rules746398
-Node: Newlines in Make Rules747381
-Node: Comments in Make Macros748207
-Node: Trailing whitespace in Make Macros749229
-Node: Command-line Macros and whitespace750000
-Node: obj/ and Make750652
-Node: make -k Status751321
-Node: VPATH and Make751951
-Node: Variables listed in VPATH753282
-Node: VPATH and Double-colon753845
-Node: $< in Explicit Rules754267
-Node: Automatic Rule Rewriting754746
-Node: Make Target Lookup760426
-Node: Single Suffix Rules764700
-Node: Timestamps and Make766070
-Node: Portable C and C++768208
-Node: Varieties of Unportability770032
-Node: Integer Overflow772145
-Node: Integer Overflow Basics772969
-Node: Signed Overflow Examples774993
-Node: Optimization and Wraparound778373
-Node: Signed Overflow Advice781217
-Node: Signed Integer Division784363
-Node: Preprocessor Arithmetic784912
-Node: Null Pointers785711
-Node: Buffer Overruns786361
-Node: Volatile Objects789302
-Node: Floating Point Portability794299
-Node: Exiting Portably794809
-Node: Manual Configuration796114
-Node: Specifying Target Triplets797392
-Ref: Specifying Names797565
-Node: Canonicalizing801172
-Node: Using System Type803314
-Node: Site Configuration806167
-Node: Help Formatting807159
-Node: External Software808128
-Ref: AC_ARG_WITH809734
-Node: Package Options814585
-Ref: AC_ARG_ENABLE816092
-Node: Pretty Help Strings817738
-Ref: AS_HELP_STRING818352
-Node: Option Checking820721
-Node: Site Details822535
-Node: Transforming Names823772
-Node: Transformation Options824887
-Node: Transformation Examples825384
-Node: Transformation Rules827182
-Node: Site Defaults828760
-Node: Running configure Scripts834351
-Node: Basic Installation835444
-Node: Installation Prerequisites840573
-Node: Compilers and Options841148
-Node: Multiple Architectures841857
-Node: Installation Names843037
-Node: Optional Features846031
-Node: System Types847228
-Node: Sharing Defaults849515
-Node: Defining Variables850195
-Node: configure Invocation851113
-Node: config.status Invocation853304
-Ref: CONFIG_SHELL857204
-Node: Obsolete Constructs858410
-Node: Obsolete config.status Use859385
-Node: acconfig Header861243
-Node: autoupdate Invocation863378
-Node: Obsolete Macros865350
-Ref: AC_FUNC_SETVBUF_REVERSED873458
-Ref: AC_HEADER_TIME875647
-Ref: AC_PROG_GCC_TRADITIONAL883877
-Ref: AC_TYPE_SIGNAL891820
-Node: Autoconf 1894876
-Node: Changed File Names895960
-Node: Changed Makefiles896758
-Node: Changed Macros897906
-Node: Changed Results899203
-Node: Changed Macro Writing901374
-Node: Autoconf 2.13902682
-Node: Changed Quotation903904
-Node: New Macros905836
-Node: Hosts and Cross-Compilation907667
-Node: AC_LIBOBJ vs LIBOBJS912007
-Node: AC_ACT_IFELSE vs AC_TRY_ACT913698
-Ref: AC_FOO_IFELSE vs AC_TRY_FOO913895
-Node: Using Autotest915777
-Node: Using an Autotest Test Suite918175
-Node: testsuite Scripts918466
-Node: Autotest Logs923066
-Node: Writing Testsuites925451
-Node: testsuite Invocation945641
-Node: Making testsuite Scripts951254
-Node: FAQ957285
-Node: Distributing958161
-Node: Why GNU M4959244
-Node: Bootstrapping960160
-Node: Why Not Imake960782
-Node: Defining Directories965600
-Node: Autom4te Cache967811
-Node: Present But Cannot Be Compiled969757
-Node: Expanded Before Required972651
-Node: Debugging977695
-Node: History982834
-Node: Genesis983709
-Node: Exodus984916
-Node: Leviticus988033
-Node: Numbers989571
-Node: Deuteronomy991528
-Node: GNU Free Documentation License994266
-Node: Indices1019617
-Node: Environment Variable Index1020336
-Node: Output Variable Index1032371
-Node: Preprocessor Symbol Index1050175
-Node: Cache Variable Index1071643
-Node: Autoconf Macro Index1082895
-Node: M4 Macro Index1117944
-Node: Autotest Macro Index1138694
-Node: Program & Function Index1141243
-Node: Concept Index1163752
+Node: Top1987
+Node: Introduction21507
+Node: The GNU Build System28071
+Node: Automake29052
+Node: Gnulib31090
+Node: Libtool32495
+Node: Pointers33922
+Ref: Pointers-Footnote-135243
+Node: Making configure Scripts35407
+Node: Writing Autoconf Input38852
+Node: Shell Script Compiler40444
+Node: Autoconf Language42861
+Node: Autoconf Input Layout50454
+Node: autoscan Invocation51898
+Node: ifnames Invocation54594
+Node: autoconf Invocation55895
+Node: autoreconf Invocation61286
+Node: Setup68212
+Node: Initializing configure69544
+Ref: AC_INIT70081
+Node: Versioning76038
+Node: Notices77932
+Node: Input79259
+Ref: AC_CONFIG_SRCDIR79536
+Node: Output85671
+Ref: AC_OUTPUT86122
+Ref: AC_PROG_MAKE_SET87830
+Node: Configuration Actions88300
+Node: Configuration Files93811
+Ref: AC_CONFIG_FILES94072
+Node: Makefile Substitutions95417
+Node: Preset Output Variables97225
+Node: Installation Directory Variables107210
+Node: Changed Directory Variables115803
+Node: Build Directories118453
+Node: Automatic Remaking120609
+Node: Configuration Headers122833
+Node: Header Templates126622
+Node: autoheader Invocation129480
+Node: Autoheader Macros134069
+Node: Configuration Commands136122
+Ref: AC_CONFIG_COMMANDS136646
+Node: Configuration Links138033
+Ref: AC_CONFIG_LINKS138488
+Node: Subdirectories139581
+Node: Default Prefix142201
+Ref: AC_PREFIX_PROGRAM143136
+Node: Existing Tests143699
+Node: Common Behavior145506
+Node: Standard Symbols146145
+Node: Default Includes146742
+Node: Alternative Programs151246
+Node: Particular Programs151934
+Ref: AC_PROG_LEX157872
+Ref: AC_PROG_LN_S162564
+Node: Generic Programs164241
+Ref: AC_CHECK_PROG165235
+Ref: AC_CHECK_PROGS165967
+Ref: AC_PATH_PROG170047
+Ref: AC_PATH_PROGS170427
+Node: Files173507
+Node: Libraries174783
+Ref: AC_CHECK_LIB175024
+Ref: AC_SEARCH_LIBS177343
+Node: Library Functions178565
+Node: Function Portability179190
+Node: Particular Functions185864
+Ref: AC_FUNC_ALLOCA186196
+Ref: AC_FUNC_CLOSEDIR_VOID188229
+Ref: AC_FUNC_FORK190237
+Ref: AC_FUNC_FSEEKO191437
+Ref: AC_FUNC_GETLOADAVG192927
+Ref: AC_FUNC_GETMNTENT194571
+Ref: AC_FUNC_MMAP199323
+Ref: AC_FUNC_STRCOLL203176
+Ref: AC_FUNC_STRFTIME204464
+Ref: AC_FUNC_UTIME_NULL206149
+Ref: AC_FUNC_VPRINTF206516
+Node: Generic Functions207824
+Ref: AC_CHECK_FUNC208358
+Ref: AC_CHECK_FUNCS208999
+Node: Header Files213783
+Node: Header Portability214418
+Node: Particular Headers218087
+Ref: AC_HEADER_DIRENT219312
+Ref: AC_HEADER_MAJOR220914
+Ref: AC_HEADER_STAT222902
+Ref: AC_HEADER_STDC224160
+Node: Generic Headers226412
+Ref: AC_CHECK_HEADER226816
+Ref: AC_CHECK_HEADERS228229
+Node: Declarations231009
+Node: Particular Declarations231609
+Node: Generic Declarations231833
+Ref: AC_CHECK_DECLS233228
+Node: Structures235822
+Node: Particular Structures236441
+Ref: AC_STRUCT_ST_BLOCKS237564
+Ref: AC_STRUCT_TIMEZONE238318
+Node: Generic Structures238676
+Ref: AC_CHECK_MEMBERS239673
+Node: Types240516
+Node: Particular Types241038
+Ref: AC_TYPE_GETGROUPS241501
+Ref: AC_TYPE_MODE_T244700
+Ref: AC_TYPE_OFF_T244892
+Ref: AC_TYPE_PID_T245081
+Ref: AC_TYPE_SIZE_T245270
+Ref: AC_TYPE_UID_T245657
+Node: Generic Types247414
+Node: Compilers and Preprocessors249610
+Node: Specific Compiler Characteristics250963
+Node: Generic Compiler Characteristics252097
+Ref: AC_CHECK_SIZEOF252337
+Node: C Compiler258200
+Ref: AC_PROG_CC260072
+Ref: AC_PROG_CC_C_O264069
+Ref: AC_C_BIGENDIAN266074
+Ref: AC_C_CONST267932
+Ref: AC_C_INLINE271294
+Ref: AC_C_CHAR_UNSIGNED271538
+Node: C++ Compiler274515
+Node: Objective C Compiler277424
+Node: Objective C++ Compiler279042
+Node: Erlang Compiler and Interpreter280751
+Node: Fortran Compiler282872
+Node: Go Compiler314230
+Node: Algol 68 Compiler315349
+Node: System Services316729
+Ref: AC_PATH_X316980
+Ref: AC_PATH_XTRA318027
+Ref: AC_SYS_INTERPRETER318632
+Ref: AC_SYS_LARGEFILE319008
+Ref: AC_SYS_LONG_FILE_NAMES324141
+Ref: AC_SYS_YEAR2038324536
+Node: C and POSIX Variants325275
+Ref: AC_USE_SYSTEM_EXTENSIONS325658
+Node: Erlang Libraries329330
+Node: Writing Tests334457
+Node: Language Choice336424
+Ref: AC_LANG336929
+Ref: AC_LANG_PUSH339117
+Ref: Language Choice-Footnote-1341041
+Node: Writing Test Programs341197
+Node: Guidelines341775
+Node: Test Functions344125
+Node: Generating Sources345555
+Node: Running the Preprocessor351946
+Ref: AC_PREPROC_IFELSE352691
+Ref: AC_EGREP_HEADER355017
+Ref: AC_EGREP_CPP355497
+Node: Running the Compiler356881
+Node: Running the Linker359022
+Ref: AC_LINK_IFELSE360196
+Node: Runtime361446
+Ref: AC_RUN_IFELSE362230
+Node: Multiple Cases367544
+Node: Results369368
+Node: Defining Symbols370203
+Node: Setting Output Variables375201
+Node: Special Chars in Variables381386
+Node: Caching Results382682
+Node: Cache Variable Names386488
+Node: Cache Files388182
+Node: Cache Checkpointing390581
+Node: Printing Messages391981
+Ref: AC_MSG_RESULT393559
+Ref: AC_MSG_NOTICE394089
+Ref: AC_MSG_ERROR394465
+Ref: AC_MSG_WARN395342
+Node: Programming in M4395781
+Node: M4 Quotation396594
+Node: Active Characters397563
+Ref: Active Characters-Footnote-1398994
+Ref: Active Characters-Footnote-2399124
+Node: One Macro Call399150
+Node: Quoting and Parameters400740
+Node: Quotation and Nested Macros403126
+Node: Changequote is Evil406236
+Node: Quadrigraphs408859
+Node: Balancing Parentheses411689
+Node: Quotation Rule Of Thumb416413
+Node: Using autom4te419365
+Ref: Using autom4te-Footnote-1420032
+Node: autom4te Invocation420081
+Node: Customizing autom4te429009
+Node: Programming in M4sugar430346
+Node: Redefined M4 Macros431539
+Ref: m4_bpatsubst433116
+Ref: m4_bregexp433655
+Node: Diagnostic Macros440573
+Ref: m4_fatal441336
+Ref: m4_warn441580
+Node: Diversion support443202
+Ref: m4_divert_text449880
+Node: Conditional constructs451194
+Node: Looping constructs458822
+Ref: m4_foreach_w462500
+Node: Evaluation Macros470017
+Node: Text processing Macros478811
+Node: Number processing Macros488653
+Ref: m4_version_compare491080
+Node: Set manipulation Macros493429
+Node: Forbidden Patterns502699
+Node: Debugging via autom4te505854
+Node: Programming in M4sh507705
+Node: Common Shell Constructs509107
+Node: Polymorphic Variables517915
+Node: Initialization Macros527899
+Node: File Descriptor Macros533821
+Ref: AS_MESSAGE_LOG_FD535021
+Node: Writing Autoconf Macros536589
+Node: Macro Definitions537453
+Node: Macro Names541221
+Node: Dependencies Between Macros545100
+Node: Prerequisite Macros545788
+Node: Suggested Ordering552525
+Node: One-Shot Macros554124
+Node: Obsoleting Macros555513
+Ref: AU_DEFUN556274
+Node: Coding Style558709
+Node: Portable Shell566536
+Node: Systemology570701
+Node: Shellology573182
+Node: Invoking the Shell577430
+Node: Here-Documents578634
+Node: File Descriptors582334
+Node: Signal Handling588731
+Node: File System Conventions594055
+Node: Shell Pattern Matching600139
+Node: Shell Substitutions601855
+Node: Assignments619792
+Node: Parentheses621726
+Node: Special Shell Variables622734
+Node: Shell Functions636718
+Node: Limitations of Builtins640148
+Ref: !641930
+Ref: case645443
+Ref: echo651994
+Ref: export659207
+Ref: if665384
+Ref: set669235
+Ref: trap681034
+Ref: unset685771
+Node: Limitations of Usual Tools686926
+Ref: awk687225
+Ref: grep705995
+Ref: mkdir712140
+Ref: sed718162
+Ref: touch730451
+Node: Portable Make734203
+Node: $< in Ordinary Make Rules735926
+Node: Failure in Make Rules736412
+Node: Command Line Prefixes737610
+Node: Special Chars in Names738393
+Node: Backslash-Newline-Empty739387
+Node: Backslash-Newline Comments740004
+Node: Macros and Submakes740901
+Node: The Make Macro MAKEFLAGS743733
+Node: The Make Macro SHELL744665
+Node: Parallel Make746906
+Node: Comments in Make Rules750686
+Node: Newlines in Make Rules751669
+Node: Comments in Make Macros752495
+Node: Trailing whitespace in Make Macros753517
+Node: Command-line Macros and whitespace754288
+Node: obj/ and Make754940
+Node: make -k Status755609
+Node: VPATH and Make756239
+Node: Variables listed in VPATH757570
+Node: VPATH and Double-colon758133
+Node: $< in Explicit Rules758555
+Node: Automatic Rule Rewriting759034
+Node: Make Target Lookup764714
+Node: Single Suffix Rules768988
+Node: Timestamps and Make770358
+Node: Portable C and C++772496
+Node: Varieties of Unportability774320
+Node: Integer Overflow776433
+Node: Integer Overflow Basics777257
+Node: Signed Overflow Examples779281
+Node: Optimization and Wraparound782661
+Node: Signed Overflow Advice785505
+Node: Signed Integer Division788651
+Node: Preprocessor Arithmetic789200
+Node: Null Pointers789999
+Node: Buffer Overruns790649
+Node: Volatile Objects793590
+Node: Floating Point Portability798587
+Node: Exiting Portably799097
+Node: Manual Configuration800402
+Node: Specifying Target Triplets801680
+Ref: Specifying Names801853
+Node: Canonicalizing805460
+Node: Using System Type807602
+Node: Site Configuration810455
+Node: Help Formatting811447
+Node: External Software812416
+Ref: AC_ARG_WITH814022
+Node: Package Options818873
+Ref: AC_ARG_ENABLE820380
+Node: Pretty Help Strings822026
+Ref: AS_HELP_STRING822640
+Node: Option Checking825009
+Node: Site Details826823
+Node: Transforming Names828060
+Node: Transformation Options829175
+Node: Transformation Examples829672
+Node: Transformation Rules831470
+Node: Site Defaults833048
+Node: Running configure Scripts838639
+Node: Basic Installation839732
+Node: Installation Prerequisites844861
+Node: Compilers and Options845436
+Node: Multiple Architectures846145
+Node: Installation Names847325
+Node: Optional Features850319
+Node: System Types851516
+Node: Sharing Defaults853803
+Node: Defining Variables854483
+Node: configure Invocation855401
+Node: config.status Invocation857592
+Ref: CONFIG_SHELL861492
+Node: Obsolete Constructs862698
+Node: Obsolete config.status Use863673
+Node: acconfig Header865531
+Node: autoupdate Invocation867666
+Node: Obsolete Macros869638
+Ref: AC_FUNC_SETVBUF_REVERSED877746
+Ref: AC_HEADER_TIME879935
+Ref: AC_PROG_GCC_TRADITIONAL888165
+Ref: AC_TYPE_SIGNAL896108
+Node: Autoconf 1899164
+Node: Changed File Names900248
+Node: Changed Makefiles901046
+Node: Changed Macros902194
+Node: Changed Results903491
+Node: Changed Macro Writing905662
+Node: Autoconf 2.13906970
+Node: Changed Quotation908192
+Node: New Macros910124
+Node: Hosts and Cross-Compilation911955
+Node: AC_LIBOBJ vs LIBOBJS916295
+Node: AC_ACT_IFELSE vs AC_TRY_ACT917986
+Ref: AC_FOO_IFELSE vs AC_TRY_FOO918183
+Node: Using Autotest920065
+Node: Using an Autotest Test Suite922463
+Node: testsuite Scripts922754
+Node: Autotest Logs927354
+Node: Writing Testsuites929739
+Node: testsuite Invocation949929
+Node: Making testsuite Scripts955542
+Node: FAQ961573
+Node: Distributing962449
+Node: Why GNU M4963532
+Node: Bootstrapping964448
+Node: Why Not Imake965070
+Node: Defining Directories969888
+Node: Autom4te Cache972099
+Node: Present But Cannot Be Compiled974045
+Node: Expanded Before Required976939
+Node: Debugging981983
+Node: History987122
+Node: Genesis987997
+Node: Exodus989204
+Node: Leviticus992321
+Node: Numbers993859
+Node: Deuteronomy995816
+Node: GNU Free Documentation License998554
+Node: Indices1023905
+Node: Environment Variable Index1024624
+Node: Output Variable Index1036659
+Node: Preprocessor Symbol Index1054463
+Node: Cache Variable Index1075931
+Node: Autoconf Macro Index1087183
+Node: M4 Macro Index1122889
+Node: Autotest Macro Index1143639
+Node: Program & Function Index1146188
+Node: Concept Index1168697
 
 End Tag Table
 
