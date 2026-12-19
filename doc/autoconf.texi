@@ -8506,6 +8506,22 @@ the significant trailing whitespace in a @file{Makefile}.
 @end defmac
 
 
+
+@defmac AC_FC_CHECK_INTRINSICS (@var{intrinsic-function}@dots{})
+@acindex AC_FC_CHECK_INTRINSICS
+
+Like @code{AC_CHECK_FUNCS}, but instead determine the intrinsics available
+to the Fortran compiler.  For each intrinsic in the
+(whitespace-separated and case-insensitive) argument list, define
+@code{HAVE_INTRINSIC_@var{intrinsic-function}} (uppercased) if it is
+available.  For example, @samp{AC_FC_CHECK_INTRINSICS(sin)} would define
+@code{HAVE_INTRINSIC_SIN} if the @code{sin} intrinsic function were
+available (there are probably rather few Fortrans which don't have this
+function).
+
+The macro works for both intrinsic functions and intrinsic subroutines.
+@end defmac
+
 @node Preprocessing Fortran
 @subsection Preprocessing Fortran
 
