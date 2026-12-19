@@ -19,9 +19,20 @@
 # We need AC_CONFIG_TESTDIR, AC_PROG_SED, AC_PROG_GREP.
 AC_PREREQ([2.60])
 
+dnl  Since this is a Starlink-customised version of autoconf, change the
+dnl  package name and bug-reporting address.  It would be good to change
+dnl  the version number, too, but that would require surgery on macro
+dnl  lib/m4sugar/m4sugar.m4:m4_version_prereq.
+AC_INIT([Starlink Autoconf],
+ 	m4_esyscmd([build-aux/git-version-gen .tarball-version]),
+        [starlink@jiscmail.ac.uk], [autoconf])
+
+dnl  Just eat this section without modification for easy merges.
+ifelse([
 AC_INIT([GNU Autoconf],
-	m4_esyscmd([build-aux/git-version-gen .tarball-version]),
+ 	m4_esyscmd([build-aux/git-version-gen .tarball-version]),
 	[bug-autoconf@gnu.org])
+])dnl
 AC_CONFIG_SRCDIR([lib/autoconf/autoconf.m4])
 
 AC_CONFIG_AUX_DIR([build-aux])
