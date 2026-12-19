@@ -2170,6 +2170,46 @@ AC_DEFUN([AC_FC_HAVE_BOZ],
           fi
 ])# AC_FC_HAVE_BOZ
 
+# AC_FC_HAVE_TYPELESS_BOZ
+# ---------------------------
+# Test whether the FC compiler supports typeless BOZ constants in the Fortran
+# 95 style. These are (usually integer) constants written in the format
+# X'xxx', but may also be typeless, which allows the initialisation of any type
+# to a specific bit pattern. If so set the preprocessor variable
+# HAVE_TYPELESS_BOZ to be 1.
+#
+# A problem with this test is that it may compile but the assignments are not
+# actually typeless and have been done as integer casts.  To stop this we need
+# to run the program and check if an integer equals a floating point value, by
+# value, they shouldn't for a bit pattern assignment. Uses a "EXIT(1)" to
+# signal a problem. This is non-standard, so the test may fail for that reason.
+AC_DEFUN([AC_FC_HAVE_TYPELESS_BOZ],
+         [AC_REQUIRE([AC_PROG_FC])dnl
+          AC_CACHE_CHECK([whether ${FC} supports F95 typeless BOZ constants],
+                         [ac_cv_fc_have_typeless_boz],
+                         [AC_LANG_PUSH([Fortran])
+                          AC_RUN_IFELSE([AC_LANG_SOURCE([
+      PROGRAM TMP
+      INTEGER I
+      REAL D
+      LOGICAL L
+      DATA I / X'FF7FFFFF' /,
+     :     D / X'FF7FFFFF' /,
+     :     L / X'A55A5AA5' /
+      IF ( D .EQ. I ) THEN
+         CALL EXIT( 1 )
+      END IF
+      END
+])],
+                          ac_cv_fc_have_typeless_boz=yes,
+                          ac_cv_fc_have_typeless_boz=no)
+                          AC_LANG_POP([Fortran])])
+          if test $ac_cv_fc_have_typeless_boz = yes; then
+              AC_DEFINE([HAVE_TYPELESS_BOZ], 1,
+                        [Define to 1 if the Fortran compiler supports F95 typeless boz constants])
+          fi
+])# AC_FC_HAVE_TYPELESS_BOZ
+
 
 # _AC_FC_CRAY_POINTERS([ACTION-IF-SUCCESS], [ACTION-IF-FAILURE = FAILURE])
 #-------------------------------------------------------------------------
