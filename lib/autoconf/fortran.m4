@@ -1746,6 +1746,7 @@ dnl Some F90 compilers use upper case characters for the module file name.
    fi])
 cd ..
 rm -rf conftest.dir
+rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 AC_LANG_POP(Fortran)
 ])
 FC_MODEXT=$ac_cv_fc_module_ext
