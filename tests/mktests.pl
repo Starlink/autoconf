@@ -155,6 +155,7 @@ my @au_exclude_list = (
 my %test_parameters = (
   # Uses AC_RUN_IFELSE, cross-compilation test fails.
   AC_FC_CHECK_BOUNDS      => { test_parameters => '[no-cross]' },
+  AC_FC_HAVE_OLD_TYPELESS_BOZ => { test_parameters => '[no-cross]' },
   AC_FC_HAVE_TYPELESS_BOZ => { test_parameters => '[no-cross]' },
   AC_FC_RECL_UNIT         => { test_parameters => '[no-cross]' },
   AC_FUNC_CHOWN           => { test_parameters => '[no-cross]' },
